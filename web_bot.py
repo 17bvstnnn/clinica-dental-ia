@@ -1,6 +1,7 @@
 import streamlit as st
 import csv
 import os
+import urllib.parse
 from datetime import datetime
 from google import genai
 
@@ -63,7 +64,7 @@ if pregunta:
     with st.chat_message("assistant"):
         st.write(texto_respuesta)
 
-# Formulario visual con fecha y hora
+# Formulario visual con fecha, hora y aviso directo a WhatsApp
 st.divider()
 st.subheader("📅 Agendar Hora Directa")
 with st.form("form_cita", clear_on_submit=True):
@@ -81,7 +82,12 @@ with st.form("form_cita", clear_on_submit=True):
             with open("clientes.csv", mode="a", newline="", encoding="utf-8") as archivo:
                 escritor = csv.writer(archivo)
                 escritor.writerow([registro, nombre, telefono, servicio, dia_str, hora_cita])
-            st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs. Te escribiremos al {telefono}.")
+            st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs.")
+            
+            # Botón directo a WhatsApp del negocio (cambia 56912345678 por el número real del cliente)
+            mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
+            link_wsp = f"https://wa.me{urllib.parse.quote(mensaje_wsp)}"
+            st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
         else:
             st.error("Por favor completa tu nombre y teléfono.")
 
