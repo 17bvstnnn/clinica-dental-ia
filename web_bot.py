@@ -42,8 +42,7 @@ if pregunta:
     historial = ""
     for m in st.session_state.mensajes:
         historial += f"{m['rol']}: {m['texto']}\n"
-
-   try:
+    try:
         respuesta_ia = client.models.generate_content(
             model="gemini-2.5-flash-lite",
             contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
