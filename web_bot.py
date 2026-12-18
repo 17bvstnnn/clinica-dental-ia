@@ -45,7 +45,7 @@ if pregunta:
 
     try:
         respuesta_ia = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.5-flash-lite",
             contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
         )
     except Exception:
