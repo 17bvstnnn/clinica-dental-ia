@@ -43,18 +43,21 @@ if pregunta:
     for m in st.session_state.mensajes:
         historial += f"{m['rol']}: {m['texto']}\n"
 
-    try:
+   try:
         respuesta_ia = client.models.generate_content(
             model="gemini-2.5-flash-lite",
             contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
         )
+        texto_respuesta = respuesta_ia.text
     except Exception:
-        respuesta_ia = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
-        )
-
-    texto_respuesta = respuesta_ia.text
+        try:
+            respuesta_ia = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
+            )
+            texto_respuesta = respuesta_ia.text
+        except Exception:
+            texto_respuesta = "Disculpa, nuestro sistema está recibiendo muchas consultas en este segundo. ¿Me puedes repetir tu pregunta por favor?"
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto_respuesta})
     with st.chat_message("assistant"):
         st.write(texto_respuesta)
