@@ -55,8 +55,9 @@ if pregunta:
                 contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
             )
             texto_respuesta = respuesta_ia.text
-        except Exception:
-            texto_respuesta = "Disculpa, nuestro sistema está recibiendo muchas consultas en este segundo. ¿Me puedes repetir tu pregunta por favor?"
+        except Exception as e:
+            texto_respuesta = f"Error técnico: {e}"
+        
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto_respuesta})
     with st.chat_message("assistant"):
         st.write(texto_respuesta)
