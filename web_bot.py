@@ -4,7 +4,7 @@ import os
 from datetime import datetime
 from google import genai
 
-# 1. CONEXIÓN CON LA IA (Pega aquí tu API Key entre comillas)
+# 1. CONEXIÓN CON LA IA
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 # 2. CONFIGURACIÓN DE LA PÁGINA WEB
@@ -20,7 +20,7 @@ Datos del negocio:
 - Horario: Lunes a Viernes de 9:00 a 19:00 hrs. Sábados de 9:00 a 14:00 hrs.
 - Dirección: Av. Ignacio Silva 450, Illapel.
 - Servicios y precios: Limpieza dental ($35.000 CLP), Blanqueamiento ($80.000 CLP), Urgencia dental ($25.000 CLP), Evaluación gratuita.
-- Si el cliente quiere agendar una hora, dile que complete el formulario que aparece justo debajo del chat para reservar su cupo al instante.
+- Si el cliente quiere agendar una hora, dile que complete el formulario que aparece justo debajo del chat eligiendo día y hora para reservar su cupo al instante.
 """
 
 if "mensajes" not in st.session_state:
@@ -42,6 +42,7 @@ if pregunta:
     historial = ""
     for m in st.session_state.mensajes:
         historial += f"{m['rol']}: {m['texto']}\n"
+
     try:
         respuesta_ia = client.models.generate_content(
             model="gemini-3.5-flash-lite",
@@ -56,30 +57,35 @@ if pregunta:
             )
             texto_respuesta = respuesta_ia.text
         except Exception:
-         texto_respuesta = "Disculpa, nuestro sistema está recibiendo muchas consultas en este segundo. ¿Me puedes repetir tu pregunta por favor?"
-        
+            texto_respuesta = "Disculpa, nuestro sistema está recibiendo muchas consultas en este segundo. ¿Me puedes repetir tu pregunta por favor?"
+
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto_respuesta})
     with st.chat_message("assistant"):
         st.write(texto_respuesta)
 
+# Formulario visual con fecha y hora
 st.divider()
 st.subheader("📅 Agendar Hora Directa")
 with st.form("form_cita", clear_on_submit=True):
     nombre = st.text_input("Nombre completo")
     telefono = st.text_input("Número de WhatsApp (ej. +56912345678)")
     servicio = st.selectbox("Servicio", ["Limpieza Dental ($35.000)", "Blanqueamiento ($80.000)", "Urgencia Dental ($25.000)", "Evaluación Gratuita"])
+    fecha_cita = st.date_input("Elige el día de tu cita", format="DD/MM/YYYY")
+    hora_cita = st.selectbox("Elige la hora", ["09:00", "10:00", "11:00", "12:00", "15:00", "16:00", "17:00", "18:00"])
     enviar = st.form_submit_button("Confirmar Reserva")
 
     if enviar:
         if nombre and telefono:
-            fecha = datetime.now().strftime("%d/%m/%Y %H:%M")
+            registro = datetime.now().strftime("%d/%m/%Y %H:%M")
+            dia_str = fecha_cita.strftime("%d/%m/%Y")
             with open("clientes.csv", mode="a", newline="", encoding="utf-8") as archivo:
                 escritor = csv.writer(archivo)
-                escritor.writerow([fecha, nombre, telefono, servicio])
-            st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada. Te escribiremos al {telefono}.")
+                escritor.writerow([registro, nombre, telefono, servicio, dia_str, hora_cita])
+            st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs. Te escribiremos al {telefono}.")
         else:
             st.error("Por favor completa tu nombre y teléfono.")
 
+# Panel privado del dueño
 with st.sidebar:
     st.header("🔒 Acceso Dueño")
     clave = st.text_input("Contraseña", type="password")
