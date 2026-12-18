@@ -86,7 +86,7 @@ with st.form("form_cita", clear_on_submit=True):
             
             # Botón directo a WhatsApp del negocio (cambia 56912345678 por el número real del cliente)
             mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
-            link_wsp = f"https://wa.me{urllib.parse.quote(mensaje_wsp)}"
+            link_wsp = f"https://wa.me/56937385138?text={urllib.parse.quote(mensaje_wsp)}"
             st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
         else:
             st.error("Por favor completa tu nombre y teléfono.")
