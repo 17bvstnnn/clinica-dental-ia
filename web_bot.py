@@ -64,19 +64,19 @@ if pregunta:
 
     try:
         respuesta_ia = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+            model="gemini-2.5-flash",
             contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
         )
         texto_respuesta = respuesta_ia.text
     except Exception:
         try:
             respuesta_ia = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-2.5-flash-lite",
                 contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
             )
             texto_respuesta = respuesta_ia.text
-        except Exception:
-            texto_respuesta = "Disculpa, nuestro sistema está recibiendo muchas consultas en este segundo. ¿Me puedes repetir tu pregunta por favor?"
+        except Exception as e2:
+            texto_respuesta = f"Disculpa, ocurrió un detalle técnico: {e2}"
 
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto_respuesta})
     with st.chat_message("assistant"):
@@ -120,7 +120,8 @@ with tab_agendar:
                     st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs.")
 
                     mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
-                    link_wsp = f"https://wa.me{urllib.parse.quote(mensaje_wsp)}"
+                    whatsapp_num = "56937305130"
+                    link_wsp = "https://wa.me" + whatsapp_num + "?text=" + urllib.parse.quote(mensaje_wsp)
                     st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
             else:
                 st.error("Por favor completa tu nombre y teléfono.")
@@ -164,7 +165,8 @@ with tab_cancelar:
                         escritor.writerows(filas_actualizadas)
                     st.success(f"✅ Tu cita del **{cita_cancelada[4]} a las {cita_cancelada[5]} hrs** fue cancelada y el cupo quedó libre para otra persona.")
                     aviso_wsp = f"Hola, aviso con anticipación que cancelé mi hora del {cita_cancelada[4]} a las {cita_cancelada[5]} hrs ({cita_cancelada[1]}) para liberar el cupo."
-                    link_aviso = f"https://wa.me{urllib.parse.quote(aviso_wsp)}"
+                    whatsapp_num = "56937305130"
+                    link_aviso = "https://wa.me" + whatsapp_num + "?text=" + urllib.parse.quote(aviso_wsp)
                     st.link_button("📲 Avisar cancelación por WhatsApp", link_aviso)
                 elif error_tiempo:
                     st.error("⏳ No se puede cancelar por aquí porque faltan menos de 30 minutos para tu hora (o la cita ya pasó). Comunícate directo por WhatsApp con el local.")
@@ -187,4 +189,3 @@ with st.sidebar:
             st.text_area("Clientes Agendados:", datos_csv, height=200)
             st.download_button("📥 Descargar Excel (CSV)", datos_csv, file_name="clientes_clinica.csv")
         else:
-            st.info("Aún no hay citas registradas.")
