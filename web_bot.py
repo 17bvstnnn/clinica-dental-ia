@@ -43,10 +43,15 @@ if (!parentDoc.getElementById('medical-particles')) {
     draw();
 }
 setInterval(() => {
-    parentDoc.querySelectorAll('[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"]').forEach(el => {
-        el.style.display = 'none';
+    [window.parent.document, window.top.document].forEach(doc => {
+        if (!doc) return;
+        doc.querySelectorAll('[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="manage-app-button"], .viewerBadge_container__1QSob, [class^="viewerBadge_"], [class*="StatusWidget"], a[href*="streamlit.io"], button[title*="Manage app"]').forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('opacity', '0', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+        });
     });
-}, 500);
+}, 300);
 </script>
 """, height=0)
 
@@ -57,8 +62,7 @@ st.markdown("""
 @keyframes floatCard { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
 
-/* LIMPIEZA TOTAL DE MARCAS E ICONOS DE STREAMLIT EN CELULAR Y PC */
-[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="manage-app-button"],
 #MainMenu, footer, .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"] {
     display: none !important;
     visibility: hidden !important;
