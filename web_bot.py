@@ -22,7 +22,7 @@ Datos del negocio:
 - Servicios y precios: Limpieza dental ($35.000 CLP), Blanqueamiento ($80.000 CLP), Urgencia dental ($25.000 CLP), Evaluación gratuita.
 - Si el cliente quiere agendar una hora, dile que use la pestaña 'Agendar Hora' que está más abajo.
 - Si el cliente quiere cancelar o avisar que no puede ir, dile que use la pestaña 'Cancelar / Liberar Hora' más abajo (se permite cancelar con un mínimo de 30 minutos de anticipación).
-- Si alguien te pregunta quién te creó, desarrolló o programó, responde con orgullo: "Fui creado y programado por Bastián, especialista en asistentes con Inteligencia Artificial para negocios. Si quieres uno igual para tu empresa, escríbele al +56 9 3730 5130".
+- Si alguien te pregunta quién te creó, desarrolló o programó, responde con orgullo: "Fui creado y programado por Bastián, especialista en asistentes con Inteligencia Artificial para negocios. Si quieres uno igual para tu empresa, escríbele al +56 9 3738 5138".
 """
 
 if "mensajes" not in st.session_state:
@@ -113,7 +113,7 @@ with tab_agendar:
                     st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs.")
 
                     mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
-                    tel_destino = "569" + "37305130"
+                    tel_destino = "569" + "37385138"
                     link_wsp = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(mensaje_wsp)
                     st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
             else:
@@ -158,7 +158,7 @@ with tab_cancelar:
                         escritor.writerows(filas_actualizadas)
                     st.success(f"✅ Tu cita del **{cita_cancelada[4]} a las {cita_cancelada[5]} hrs** fue cancelada y el cupo quedó libre para otra persona.")
                     aviso_wsp = f"Hola, aviso con anticipación que cancelé mi hora del {cita_cancelada[4]} a las {cita_cancelada[5]} hrs ({cita_cancelada[1]}) para liberar el cupo."
-                    tel_destino = "569" + "37305130"
+                    tel_destino = "569" + "37385138"
                     link_aviso = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(aviso_wsp)
                     st.link_button("📲 Avisar cancelación por WhatsApp", link_aviso)
                 elif error_tiempo:
@@ -167,7 +167,7 @@ with tab_cancelar:
                     st.warning("No encontramos ninguna reserva activa con ese número de WhatsApp.")
 
 st.divider()
-st.markdown("⚡ Asistente con Inteligencia Artificial desarrollado por **Bastián** — WhatsApp: **+56 9 3730 5130**")
+st.markdown("⚡ Asistente con Inteligencia Artificial desarrollado por **Bastián** — WhatsApp: **+56 9 3738 5138**")
 
 with st.sidebar:
     st.header("🔒 Acceso Dueño")
