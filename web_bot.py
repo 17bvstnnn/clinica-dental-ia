@@ -4,7 +4,7 @@ import json
 import os
 import random
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime
 from google import genai
 
 st.set_page_config(page_title="Clínica Dental Valle — Suite Médica IA", page_icon="🦷", layout="wide", initial_sidebar_state="expanded")
@@ -27,7 +27,7 @@ if (!parentDoc.getElementById('medical-particles')) {
     let w = canvas.width = window.parent.innerWidth;
     let h = canvas.height = window.parent.innerHeight;
     window.parent.addEventListener('resize', () => { w = canvas.width = window.parent.innerWidth; h = canvas.height = window.parent.innerHeight; });
-    const particles = Array.from({length: 60}, (_, idx) => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.5 + 0.8, vx: (Math.random() - 0.5) * 0.3, vy: -(Math.random() * 0.5 + 0.15), isTeal: idx % 2 === 0, alpha: Math.random() * 0.45 + 0.15 }));
+    const particles = Array.from({length: 65}, (_, idx) => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.6 + 0.8, vx: (Math.random() - 0.5) * 0.3, vy: -(Math.random() * 0.55 + 0.15), isTeal: idx % 2 === 0, alpha: Math.random() * 0.5 + 0.15 }));
     function draw() {
         ctx.clearRect(0, 0, w, h);
         for (let p of particles) {
@@ -42,27 +42,40 @@ if (!parentDoc.getElementById('medical-particles')) {
     }
     draw();
 }
+setInterval(() => {
+    parentDoc.querySelectorAll('[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"]').forEach(el => {
+        el.style.display = 'none';
+    });
+}, 500);
 </script>
 """, height=0)
 
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
-@keyframes heroGlow { 0%, 100% { box-shadow: 0 14px 35px rgba(2, 132, 199, 0.22); } 50% { box-shadow: 0 18px 48px rgba(16, 185, 129, 0.38); } }
-@keyframes floatCard { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+@keyframes heroGlow { 0%, 100% { box-shadow: 0 16px 40px rgba(2, 132, 199, 0.25); } 50% { box-shadow: 0 22px 55px rgba(16, 185, 129, 0.42); } }
+@keyframes floatCard { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+/* LIMPIEZA TOTAL DE MARCAS E ICONOS DE STREAMLIT EN CELULAR Y PC */
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+#MainMenu, footer, .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+}
 
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
     background: radial-gradient(circle at 15% 0%, #E0F2FE 0%, #F8FAFC 45%, #FFFFFF 100%) !important;
     color: #0F172A !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
-[data-testid="stSidebar"] { background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important; border-right: 2px solid #0284C7 !important; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important; border-right: 3px solid #0284C7 !important; }
 [data-testid="stSidebar"] * { color: #F8FAFC !important; }
 [data-testid="stSidebar"] input { background-color: #0F172A !important; color: #FFFFFF !important; border: 1.5px solid #38BDF8 !important; }
 
 [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] {
-    background: rgba(248, 250, 252, 0.95) !important;
+    background: rgba(248, 250, 252, 0.96) !important;
     backdrop-filter: blur(12px) !important;
     border-top: 1px solid #CBD5E1 !important;
 }
@@ -74,22 +87,22 @@ st.markdown("""
 [data-testid="stChatMessage"] { background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; border-radius: 18px !important; padding: 14px 18px !important; margin-bottom: 10px !important; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important; }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span { color: #0F172A !important; font-weight: 500 !important; }
 
-.clinic-hero { position: relative; z-index: 1; background: linear-gradient(135deg, #0F172A 0%, #0369A1 55%, #0284C7 100%); border-radius: 24px; padding: 1.8rem 2.2rem; color: #FFFFFF; margin-bottom: 1.2rem; border-bottom: 5px solid #10B981; animation: heroGlow 4s infinite ease-in-out; }
+.clinic-hero { position: relative; z-index: 1; background: linear-gradient(135deg, #0F172A 0%, #0369A1 55%, #0284C7 100%); border-radius: 26px; padding: 2rem 2.2rem; color: #FFFFFF; margin-bottom: 1.2rem; border-bottom: 5px solid #10B981; animation: heroGlow 4s infinite ease-in-out; }
 .clinic-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.22); border: 1.5px solid #34D399; color: #A7F3D0; font-size: 0.78rem; font-weight: 800; padding: 5px 15px; border-radius: 999px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
 .live-dot { width: 9px; height: 9px; background: #34D399; border-radius: 50%; display: inline-block; animation: pulseDot 1.6s infinite; }
-.clinic-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin: 0 0 4px 0; letter-spacing: -0.02em; color: #FFFFFF !important; }
-.clinic-sub { font-size: 0.98rem; color: #E0F2FE !important; margin: 0; font-weight: 500; }
+.clinic-title { font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em; color: #FFFFFF !important; }
+.clinic-sub { font-size: 1rem; color: #E0F2FE !important; margin: 0; font-weight: 500; }
 
-.service-card { position: relative; z-index: 1; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-top: 4px solid #0284C7; border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); transition: transform 0.2s ease, box-shadow 0.2s ease; animation: floatCard 4s ease-in-out infinite; margin-bottom: 12px; }
-.service-card:hover { transform: translateY(-5px); border-top-color: #10B981; box-shadow: 0 14px 32px rgba(2, 132, 199, 0.16); }
-.srv-name { font-weight: 800; font-size: 1.02rem; color: #0F172A; margin-bottom: 4px; }
-.srv-price { font-weight: 800; font-size: 1.2rem; color: #0284C7; }
-.srv-desc { font-size: 0.8rem; color: #64748B; margin-top: 4px; }
-.ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2px dashed #10B981; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; color: #065F46; }
-.kpi-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-left: 5px solid #0284C7; border-radius: 14px; padding: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+.service-card { position: relative; z-index: 1; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-top: 5px solid #0284C7; border-radius: 18px; padding: 18px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06); transition: transform 0.2s ease, box-shadow 0.2s ease; animation: floatCard 4s ease-in-out infinite; margin-bottom: 14px; }
+.service-card:hover { transform: translateY(-6px); border-top-color: #10B981; box-shadow: 0 16px 36px rgba(2, 132, 199, 0.18); }
+.srv-name { font-weight: 800; font-size: 1.08rem; color: #0F172A; margin-bottom: 4px; }
+.srv-price { font-weight: 800; font-size: 1.28rem; color: #0284C7; }
+.srv-desc { font-size: 0.82rem; color: #64748B; margin-top: 6px; }
+.ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2px dashed #10B981; border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; color: #065F46; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15); }
+.kpi-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-left: 5px solid #0284C7; border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.05); }
 
-div.stButton > button { background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: none !important; border-radius: 12px !important; padding: 11px 14px !important; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25) !important; transition: all 0.2s ease !important; }
-div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; transform: translateY(-2px) !important; }
+div.stButton > button { background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: none !important; border-radius: 13px !important; padding: 12px 16px !important; box-shadow: 0 5px 16px rgba(2, 132, 199, 0.26) !important; transition: all 0.2s ease !important; }
+div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; transform: translateY(-2px) scale(1.02) !important; }
 div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -101,7 +114,7 @@ WHATSAPP_CLINICA = "569" + "37385138"
 SERVICIOS_PRECIOS = {
     "Evaluación + Diagnóstico": 15000,
     "Limpieza Ultrasónica": 35000,
-    "Urgencia Dental": 25000,
+    "Urgencia Dental 24/7": 25000,
     "Blanqueamiento LED": 89990,
     "Tapadura Estética Resina": 42000,
     "Ortodoncia (Control)": 30000
@@ -123,22 +136,25 @@ st.markdown("""
 <div class="clinic-hero">
     <div class="clinic-badge"><span class="live-dot"></span> SUITE MÉDICA INTELIGENTE 24/7 • ILLAPEL & SALAMANCA</div>
     <h1 class="clinic-title">🦷 Clínica Dental Valle</h1>
-    <p class="clinic-sub">Recepción automatizada con IA, agendamiento en 1 clic, comprobantes digitales y gestión de especialistas.</p>
+    <p class="clinic-sub">Recepción automatizada con IA, agendamiento en 1 clic, calculadora de reembolsos Isapre/Fonasa y comprobantes digitales.</p>
 </div>
 """, unsafe_allow_html=True)
 
+components.html("""
+<style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;}@keyframes marq{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}.bar{background:#0F172A;border-radius:14px;padding:12px 0;overflow:hidden;white-space:nowrap;border-bottom:3px solid #10B981;}.trk{display:inline-block;animation:marq 20s linear infinite;color:#E0F2FE;font-size:13px;font-weight:800;letter-spacing:2px;}</style>
+<div class="bar"><div class="trk">✓ ATENCIÓN DE URGENCIAS DENTALES • ✓ REEMBOLSO ISAPRE Y BONO FONASA • ✓ EQUIPAMIENTO DIGITAL • ✓ ESPECIALISTAS CERTIFICADOS • ✓ ATENCIÓN DE URGENCIAS DENTALES • ✓ REEMBOLSO ISAPRE Y BONO FONASA • ✓ EQUIPAMIENTO DIGITAL • ✓ ESPECIALISTAS CERTIFICADOS • </div></div>
+""", height=48)
+
 citas = cargar_citas()
 if "mensajes" not in st.session_state:
-    st.session_state.mensajes = [
-        {"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. Puedes hablar conmigo abajo (presiona **Enter**) o usar los botones rápidos para agendar, ver aranceles o cancelar tu hora."}
-    ]
+    st.session_state.mensajes = [{"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. Escribe tu consulta abajo (presiona **Enter**) o toca cualquiera de los botones rápidos para agendar, cotizar reembolsos o cancelar tu hora."}]
 if "ultimo_ticket" not in st.session_state:
     st.session_state.ultimo_ticket = None
 
 tab_chat, tab_express, tab_equipo, tab_admin = st.tabs([
     "💬 RECEPCIÓN IA EN VIVO",
     "📅 AGENDAMIENTO EXPRESS 1-CLIC",
-    "👨‍⚕️ ESPECIALISTAS Y ARANCELES",
+    "👨‍⚕️ ESPECIALISTAS Y REEMBOLSOS",
     "📊 PANEL GERENCIAL Y MÉTRICAS"
 ])
 
@@ -151,13 +167,13 @@ with tab_chat:
         if b1.button("📅 Agendar hora", use_container_width=True):
             prompt_rapido = "Quiero agendar una hora dental"
         if b2.button("💰 Ver aranceles", use_container_width=True):
-            prompt_rapido = "¿Cuáles son todos los servicios y precios de la clínica?"
+            prompt_rapido = "¿Cuáles son todos los tratamientos y precios de la clínica?"
         if b3.button("🕒 Horas libres hoy", use_container_width=True):
             prompt_rapido = "¿Qué horas tienen disponibles hoy y mañana?"
         if b4.button("🚨 Urgencia dolor", use_container_width=True):
             prompt_rapido = "Tengo dolor de muela urgente, ¿me pueden atender hoy?"
-        if b5.button("📍 Ubicación y horario", use_container_width=True):
-            prompt_rapido = "¿Dónde están ubicados y cuál es su horario de atención?"
+        if b5.button("🏥 Convenios Isapre/Fonasa", use_container_width=True):
+            prompt_rapido = "¿Tienen convenio con Fonasa y boleta reembolsable para Isapres?"
         if b6.button("❌ Cancelar reserva", use_container_width=True):
             prompt_rapido = "Necesito cancelar o cambiar mi hora agendada"
 
@@ -176,22 +192,7 @@ with tab_chat:
 
             ahora_chile = datetime.now().strftime("%Y-%m-%d %H:%M")
             horas_ocupadas = "\n".join([f"- {c['fecha']} {c['hora']} ({c['paciente']} - {c['servicio']})" for c in citas]) or "Ninguna todavía."
-            instrucciones = f"""
-Eres la recepcionista virtual estrella de Clínica Dental Valle en Illapel, Chile.
-Fecha y hora actual en Chile: {ahora_chile}.
-Servicios y aranceles: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental ($25.000), Blanqueamiento LED ($89.990), Tapadura Resina ($42.000), Ortodoncia ($30.000).
-Horario: Lunes a Sábado de 09:00 a 19:00 hrs.
-Citas ya reservadas (PROHIBIDO agendar en misma fecha y hora):
-{horas_ocupadas}
-
-Reglas:
-1. Para agendar pide: Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM).
-2. Verifica que no choque con las citas ya reservadas.
-3. Cuando el paciente confirme todos los datos y esté libre, confirma y agrega al final exacto una línea:
-RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM
-4. Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final:
-CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM
-"""
+            instrucciones = f"Eres la recepcionista virtual estrella de Clínica Dental Valle en Illapel, Chile. Fecha y hora actual: {ahora_chile}. Servicios: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental 24/7 ($25.000), Blanqueamiento LED ($89.990), Tapadura Estética Resina ($42.000), Ortodoncia ($30.000). Convenios: Boleta reembolsable Isapres y arancel preferencial Fonasa. Horario: Lunes a Sábado 09:00 a 19:00. Citas ya reservadas (PROHIBIDO repetir fecha y hora):\n{horas_ocupadas}\n\nReglas: 1) Para agendar pide Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM). 2) Verifica que no choque. 3) Cuando confirme todos los datos y esté libre, confirma y agrega al final exacto una línea: RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM 4) Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final: CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM"
             historial_txt = "\n".join([f"{m['role']}: {m['content']}" for m in st.session_state.mensajes[-6:]])
             with st.spinner("Consultando agenda clínica..."):
                 try:
@@ -235,27 +236,14 @@ CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM
     with col_agenda:
         if st.session_state.ultimo_ticket:
             tk = st.session_state.ultimo_ticket
-            st.markdown(f"""
-            <div class="ticket-box">
-                <div style="font-weight:800;font-size:0.85rem;letter-spacing:1px;">🎟️ COMPROBANTE DIGITAL</div>
-                <div style="font-size:1.25rem;font-weight:800;margin:4px 0;">{tk['codigo']}</div>
-                <div><strong>Paciente:</strong> {tk['paciente']}</div>
-                <div><strong>Tratamiento:</strong> {tk['servicio']}</div>
-                <div><strong>Fecha y Hora:</strong> {tk['fecha']} • {tk['hora']} hrs</div>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(f'<div class="ticket-box"><div style="font-weight:800;font-size:0.85rem;">🎟️ COMPROBANTE DIGITAL</div><div style="font-size:1.3rem;font-weight:800;margin:4px 0;">{tk["codigo"]}</div><div><strong>Paciente:</strong> {tk["paciente"]}</div><div><strong>Tratamiento:</strong> {tk["servicio"]}</div><div><strong>Fecha y Hora:</strong> {tk["fecha"]} • {tk["hora"]} hrs</div></div>', unsafe_allow_html=True)
 
         st.markdown("### 📋 Agenda en Vivo")
         if not citas:
             st.info("No hay horas tomadas aún. Agenda en el chat o en la pestaña Express.")
         else:
             for c in citas:
-                st.markdown(f"""
-                <div style="background:#FFFFFF;border-left:5px solid #10B981;padding:12px 14px;border-radius:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;">
-                    <strong>{c['fecha']} • {c['hora']} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get('codigo', 'CONFIRMADA')}</span><br>
-                    <span style="color:#0284C7;font-weight:800;">{c['paciente']}</span> — {c['servicio']}
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(f'<div style="background:#FFFFFF;border-left:5px solid #10B981;padding:12px 14px;border-radius:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get("codigo", "CONFIRMADA")}</span><br><span style="color:#0284C7;font-weight:800;">{c["paciente"]}</span> — {c["servicio"]}</div>', unsafe_allow_html=True)
 
         st.divider()
         link_wsp_clinica = "https://wa.me" + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote("Hola Clínica Dental Valle 🦷, quiero confirmar mi hora dental.")
@@ -292,17 +280,26 @@ with tab_express:
                         st.warning("⚠️ Escribe primero el Nombre Completo del Paciente arriba.")
 
 with tab_equipo:
-    st.markdown("### 💎 Aranceles Clínicos y Equipo Profesional")
-    cols_srv = st.columns(3)
-    for i, (nombre_s, precio_s) in enumerate(SERVICIOS_PRECIOS.items()):
-        with cols_srv[i % 3]:
-            st.markdown(f"""
-            <div class="service-card">
-                <div class="srv-name">{nombre_s}</div>
-                <div class="srv-price">${precio_s:,} CLP</div>
-                <div class="srv-desc">Atención garantizada con especialistas certificados • Boleta reembolsable Isapre.</div>
-            </div>
-            """.replace(",", "."), unsafe_allow_html=True)
+    st.markdown("### 🧮 Calculadora de Reembolso Isapre / Fonasa")
+    cc1, cc2 = st.columns(2)
+    with cc1:
+        trat_calc = st.selectbox("Selecciona tu tratamiento a cotizar", list(SERVICIOS_PRECIOS.keys()), key="calc_srv")
+    with cc2:
+        prev_calc = st.selectbox("Tu Previsión de Salud", ["Isapre (Reembolso 60%)", "Isapre (Reembolso 80%)", "Fonasa (Bono Preferencial 40%)", "Particular (Sin Previsión)"])
+    valor_total = SERVICIOS_PRECIOS[trat_calc]
+    porc = 0.60 if "60%" in prev_calc else (0.80 if "80%" in prev_calc else (0.40 if "40%" in prev_calc else 0.0))
+    copago = int(valor_total * (1 - porc))
+    st.info(f"💰 **Arancel Normal:** `${valor_total:,} CLP`  |  **Bonificación Estimada:** `-${int(valor_total * porc):,} CLP`  |  **Tu Copago Final:** **`${copago:,} CLP`**".replace(",", "."))
+
+    st.divider()
+    st.markdown("### 👨‍⚕️ Equipo Médico Especialista")
+    d1, d2, d3 = st.columns(3)
+    with d1:
+        st.markdown('<div class="service-card"><div class="srv-name">Dr. Sebastián Morales</div><div class="srv-price">Implantología y Urgencias</div><div class="srv-desc">Universidad de Chile • 12 años de experiencia clínica.</div></div>', unsafe_allow_html=True)
+    with d2:
+        st.markdown('<div class="service-card"><div class="srv-name">Dra. Valentina Araya</div><div class="srv-price">Estética Dental y Blanqueamiento</div><div class="srv-desc">Especialista en rehabilitación oral y diseño de sonrisa.</div></div>', unsafe_allow_html=True)
+    with d3:
+        st.markdown('<div class="service-card"><div class="srv-name">Dr. Matías Contreras</div><div class="srv-price">Ortodoncia Invisible y Brackets</div><div class="srv-desc">Certificación internacional en alineadores dentales.</div></div>', unsafe_allow_html=True)
 
 with tab_admin:
     st.markdown("### 📊 Panel Gerencial — Clínica Dental Valle")
@@ -328,7 +325,7 @@ with tab_admin:
 
 with st.sidebar:
     st.markdown("## 🦷 Clínica Dental Valle")
-    st.caption("Suite Médica Inteligente • v3.0")
+    st.caption("Suite Médica Corporativa • v4.0")
     st.divider()
     if st.button("🧹 Reiniciar Chat (Modo Demo)", use_container_width=True):
         st.session_state.mensajes = [
