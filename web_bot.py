@@ -58,14 +58,14 @@ if pregunta:
 
     try:
         respuesta_ia = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
         )
         texto_respuesta = respuesta_ia.text
     except Exception:
         try:
             respuesta_ia = client.models.generate_content(
-                model="gemini-2.5-flash-lite",
+                model="gemini-3.8-flash",
                 contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
             )
             texto_respuesta = respuesta_ia.text
