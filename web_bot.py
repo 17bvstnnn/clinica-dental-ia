@@ -1,183 +1,259 @@
 import streamlit as st
-import csv
+import json
 import os
 import urllib.parse
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta
 from google import genai
 
-ZONA_CL = ZoneInfo("America/Santiago")
+st.set_page_config(page_title="Clínica Dental Valle — Asistente IA", page_icon="🦷", layout="wide", initial_sidebar_state="expanded")
+
+st.markdown("""
+<style>
+@import url('https://googleapis.com');
+
+.stApp, [data-testid="stAppViewContainer"] {
+    background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 55%, #F8FAFC 100%) !important;
+    color: #0F172A !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+[data-testid="stSidebar"] {
+    background: #0F172A !important;
+    border-right: 2px solid #0284C7 !important;
+}
+[data-testid="stSidebar"] * { color: #F8FAFC !important; }
+
+.clinic-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #0369A1 65%, #0284C7 100%);
+    border-radius: 22px;
+    padding: 2rem 2.2rem;
+    color: #FFFFFF;
+    margin-bottom: 1.4rem;
+    box-shadow: 0 14px 35px rgba(2, 132, 199, 0.22);
+    border-bottom: 4px solid #10B981;
+}
+
+.clinic-badge {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid #34D399;
+    color: #A7F3D0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.clinic-title {
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 800;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+}
+
+.clinic-sub {
+    font-size: 0.98rem;
+    color: #E0F2FE;
+    margin: 0;
+    font-weight: 500;
+}
+
+.service-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-top: 4px solid #0284C7;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 12px;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(2, 132, 199, 0.14);
+}
+
+.srv-name { font-weight: 800; font-size: 1rem; color: #0F172A; margin-bottom: 4px; }
+.srv-price { font-weight: 800; font-size: 1.15rem; color: #0284C7; }
+.srv-desc { font-size: 0.8rem; color: #64748B; margin-top: 4px; }
+
+div.stButton > button {
+    background: linear-gradient(90deg, #0284C7, #0369A1) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 16px !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25) !important;
+    transition: all 0.2s ease !important;
+}
+
+div.stButton > button:hover {
+    background: linear-gradient(90deg, #0369A1, #0F172A) !important;
+    transform: translateY(-2px) !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+ARCHIVO_CITAS = "citas_clinica.json"
+WHATSAPP_CLINICA = "569" + "37385138"
 
-st.set_page_config(page_title="Clínica Dental Valle - Asistente IA", page_icon="🦷", layout="centered")
-st.title("🦷 Clínica Dental Valle")
-st.subheader("Asistente Virtual con Inteligencia Artificial 24/7")
+def cargar_citas():
+    if os.path.exists(ARCHIVO_CITAS):
+        with open(ARCHIVO_CITAS, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
 
-instrucciones_negocio = """
-Eres el asistente virtual de 'Clínica Dental Valle' en Chile.
-Responde corto, amable, natural y directo (como por WhatsApp).
-Datos del negocio:
-- Horario: Lunes a Viernes de 9:00 a 19:00 hrs. Sábados de 9:00 a 14:00 hrs.
-- Dirección: Av. Ignacio Silva 450, Illapel.
-- Servicios y precios: Limpieza dental ($35.000 CLP), Blanqueamiento ($80.000 CLP), Urgencia dental ($25.000 CLP), Evaluación gratuita.
-- Si el cliente quiere agendar una hora, dile que use la pestaña 'Agendar Hora' que está más abajo.
-- Si el cliente quiere cancelar o avisar que no puede ir, dile que use la pestaña 'Cancelar / Liberar Hora' más abajo (se permite cancelar con un mínimo de 30 minutos de anticipación).
-- Si alguien te pregunta quién te creó, desarrolló o programó, responde con orgullo: "Fui creado y programado por Bastián, especialista en asistentes con Inteligencia Artificial para negocios. Si quieres uno igual para tu empresa, escríbele al +56 9 3738 5138".
-"""
+def guardar_citas(lista):
+    with open(ARCHIVO_CITAS, "w", encoding="utf-8") as f:
+        json.dump(lista, f, ensure_ascii=False, indent=2)
 
+st.markdown("""
+<div class="clinic-hero">
+    <div class="clinic-badge">● ASISTENTE VIRTUAL EN LÍNEA 24/7</div>
+    <h1 class="clinic-title">🦷 Clínica Dental Valle</h1>
+    <p class="clinic-sub">Agenda tu hora en segundos, consulta aranceles o gestiona tus citas sin esperar al teléfono.</p>
+</div>
+""", unsafe_allow_html=True)
+
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    st.markdown('<div class="service-card"><div class="srv-name">Evaluación + Diagnóstico</div><div class="srv-price">$15.000 CLP</div><div class="srv-desc">Revisión clínica completa y plan de tratamiento.</div></div>', unsafe_allow_html=True)
+with c2:
+    st.markdown('<div class="service-card"><div class="srv-name">Limpieza Ultrasónica</div><div class="srv-price">$35.000 CLP</div><div class="srv-desc">Destartraje y profilaxis dental profunda.</div></div>', unsafe_allow_html=True)
+with c3:
+    st.markdown('<div class="service-card"><div class="srv-name">Urgencia Dental</div><div class="srv-price">$25.000 CLP</div><div class="srv-desc">Alivio inmediato del dolor e infección.</div></div>', unsafe_allow_html=True)
+with c4:
+    st.markdown('<div class="service-card"><div class="srv-name">Blanqueamiento LED</div><div class="srv-price">$89.990 CLP</div><div class="srv-desc">Aclaramiento estético en sesión clínica.</div></div>', unsafe_allow_html=True)
+
+citas = cargar_citas()
 if "mensajes" not in st.session_state:
     st.session_state.mensajes = [
-        {"rol": "assistant", "texto": "¡Hola! Soy el asistente con IA de Clínica Dental Valle. Toca un botón rápido o escríbeme lo que necesites sobre precios, horarios o urgencias."}
+        {"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. Puedo agendar tu hora al instante, revisar disponibilidad o cancelar una reserva. ¿Qué necesitas hoy?"}
     ]
 
-st.write("**Consultas rápidas:**")
-col1, col2, col3 = st.columns(3)
-pregunta_boton = None
-if col1.button("💰 Ver precios", use_container_width=True):
-    pregunta_boton = "¿Cuáles son los precios de sus servicios?"
-if col2.button("🕒 Horarios y lugar", use_container_width=True):
-    pregunta_boton = "¿Dónde están ubicados y qué horarios atienden?"
-if col3.button("🚨 Urgencia dental", use_container_width=True):
-    pregunta_boton = "Tengo un dolor de muela urgente, ¿qué hago y cuánto sale?"
+col_chat, col_agenda = st.columns([2.2, 1.1])
 
-for msg in st.session_state.mensajes:
-    with st.chat_message(msg["rol"]):
-        st.write(msg["texto"])
+with col_chat:
+    st.markdown("### 💬 Asistente Virtual")
+    b1, b2, b3, b4 = st.columns(4)
+    prompt_rapido = None
+    if b1.button("📅 Agendar hora", use_container_width=True):
+        prompt_rapido = "Quiero agendar una hora dental"
+    if b2.button("💰 Ver precios", use_container_width=True):
+        prompt_rapido = "¿Cuáles son los precios de evaluación, limpieza y urgencia?"
+    if b3.button("🕒 Horarios hoy", use_container_width=True):
+        prompt_rapido = "¿Qué horarios tienen disponibles hoy y mañana?"
+    if b4.button("❌ Cancelar cita", use_container_width=True):
+        prompt_rapido = "Necesito cancelar o reprogramar mi cita"
 
-pregunta_escrita = st.chat_input("Escribe tu consulta aquí...")
-pregunta = pregunta_boton if pregunta_boton else pregunta_escrita
+    for msg in st.session_state.mensajes:
+        avatar = "🦷" if msg["role"] == "assistant" else "👤"
+        with st.chat_message(msg["role"], avatar=avatar):
+            st.markdown(msg["content"])
 
-if pregunta:
-    st.session_state.mensajes.append({"rol": "user", "texto": pregunta})
-    with st.chat_message("user"):
-        st.write(pregunta)
+    entrada_usuario = st.chat_input("Escribe tu consulta o elige un botón arriba...")
+    texto_final = prompt_rapido or entrada_usuario
 
-    historial = ""
-    for m in st.session_state.mensajes:
-        historial += f"{m['rol']}: {m['texto']}\n"
+    if texto_final:
+        st.session_state.mensajes.append({"role": "user", "content": texto_final})
+        with st.chat_message("user", avatar="👤"):
+            st.markdown(texto_final)
 
-    try:
-        respuesta_ia = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
-        )
-        texto_respuesta = respuesta_ia.text
-    except Exception:
+        ahora_chile = datetime.now().strftime("%Y-%m-%d %H:%M")
+        horas_ocupadas = "\n".join([f"- {c['fecha']} {c['hora']} ({c['paciente']} - {c['servicio']})" for c in citas]) or "Ninguna todavía."
+
+        instrucciones = f"""
+Eres la recepcionista virtual estrella de Clínica Dental Valle en Chile (ubicación: Illapel / atención personalizada).
+Fecha y hora actual en Chile: {ahora_chile}.
+Servicios y precios:
+- Evaluación + Diagnóstico: $15.000 CLP
+- Limpieza Ultrasónica: $35.000 CLP
+- Urgencia Dental: $25.000 CLP
+- Blanqueamiento LED: $89.990 CLP
+Horario de atención: Lunes a Sábado de 09:00 a 19:00 hrs (bloques cada 30 min).
+
+Citas ya reservadas (PROHIBIDO agendar en la misma fecha y hora):
+{horas_ocupadas}
+
+Reglas:
+1. Para agendar pide: Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM).
+2. Verifica que no choque con las citas ya reservadas.
+3. Cuando el paciente confirme todos los datos y el horario esté libre, confirma la cita y agrega al final exacto de tu respuesta una línea oculta con formato:
+RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM
+4. Si pide cancelar, verifica que falten al menos 30 minutos respecto a {ahora_chile} y agrega al final:
+CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM
+"""
+        historial_txt = "\n".join([f"{m['role']}: {m['content']}" for m in st.session_state.mensajes[-6:]])
         try:
-            respuesta_ia = client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=f"{instrucciones_negocio}\n\nConversación hasta ahora:\n{historial}\nResponde al último mensaje del user:"
-            )
-            texto_respuesta = respuesta_ia.text
-        except Exception as e2:
-            texto_respuesta = f"Disculpa, ocurrió un detalle técnico: {e2}"
+            resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
+            respuesta_ia = resp.text
+        except Exception:
+            try:
+                resp = client.models.generate_content(model="gemini-3.8-flash", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
+                respuesta_ia = resp.text
+            except Exception:
+                respuesta_ia = "Disculpa, nuestro sistema está saturado en este segundo. Escríbenos directo por WhatsApp al +56 9 3738 5138."
 
-    st.session_state.mensajes.append({"rol": "assistant", "texto": texto_respuesta})
-    with st.chat_message("assistant"):
-        st.write(texto_respuesta)
-    if pregunta_boton:
-        st.rerun()
-
-st.divider()
-tab_agendar, tab_cancelar = st.tabs(["📅 Agendar Hora", "❌ Cancelar / Liberar Hora"])
-
-with tab_agendar:
-    with st.form("form_cita", clear_on_submit=True):
-        nombre = st.text_input("Nombre completo")
-        telefono = st.text_input("Número de WhatsApp (ej. +56912345678)")
-        servicio = st.selectbox("Servicio", ["Limpieza Dental ($35.000)", "Blanqueamiento ($80.000)", "Urgencia Dental ($25.000)", "Evaluación Gratuita"])
-        fecha_cita = st.date_input("Elige el día de tu cita", format="DD/MM/YYYY")
-        hora_cita = st.selectbox("Elige la hora", ["09:00", "10:00", "11:00", "12:00", "15:00", "16:00", "17:00", "18:00"])
-        enviar = st.form_submit_button("Confirmar Reserva")
-
-        if enviar:
-            if nombre and telefono:
-                dia_str = fecha_cita.strftime("%d/%m/%Y")
-                hora_ocupada = False
-
-                if os.path.exists("clientes.csv"):
-                    with open("clientes.csv", mode="r", encoding="utf-8") as archivo:
-                        lector = csv.reader(archivo)
-                        for fila in lector:
-                            if len(fila) >= 6 and fila[4] == dia_str and fila[5] == hora_cita:
-                                hora_ocupada = True
-                                break
-
-                if hora_ocupada:
-                    st.error(f"⚠️ El horario del {dia_str} a las {hora_cita} hrs ya está reservado. Por favor elige otra hora.")
-                else:
-                    registro = datetime.now(ZONA_CL).strftime("%d/%m/%Y %H:%M")
-                    with open("clientes.csv", mode="a", newline="", encoding="utf-8") as archivo:
-                        escritor = csv.writer(archivo)
-                        escritor.writerow([registro, nombre, telefono.strip(), servicio, dia_str, hora_cita])
-                    st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs.")
-
-                    mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
-                    tel_destino = "569" + "37385138"
-                    link_wsp = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(mensaje_wsp)
-                    st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
+        lineas = respuesta_ia.splitlines()
+        texto_limpio = []
+        for l in lineas:
+            if l.startswith("RESERVA_OK|"):
+                partes = l.split("|")
+                if len(partes) == 5:
+                    _, pac, srv, fec, hor = partes
+                    citas.append({"paciente": pac.strip(), "servicio": srv.strip(), "fecha": fec.strip(), "hora": hor.strip()})
+                    guardar_citas(citas)
+                    st.toast(f"✅ Hora reservada para {pac.strip()}")
+            elif l.startswith("CANCELAR_OK|"):
+                partes = l.split("|")
+                if len(partes) == 4:
+                    _, pac, fec, hor = partes
+                    citas = [c for c in citas if not (pac.strip().lower() in c["paciente"].lower() and c["fecha"] == fec.strip())]
+                    guardar_citas(citas)
+                    st.toast("🗑️ Cita cancelada correctamente")
             else:
-                st.error("Por favor completa tu nombre y teléfono.")
+                texto_limpio.append(l)
 
-with tab_cancelar:
-    st.write("Si no podrás asistir, libera tu cupo con **al menos 30 minutos de anticipación** para que otra persona pueda tomar esa hora:")
-    with st.form("form_cancelar", clear_on_submit=True):
-        tel_buscar = st.text_input("Ingresa el mismo WhatsApp con el que agendaste (ej. +56912345678)")
-        btn_cancelar = st.form_submit_button("Cancelar mi hora")
+        msg_final = "\n".join(texto_limpio).strip()
+        st.session_state.mensajes.append({"role": "assistant", "content": msg_final})
+        with st.chat_message("assistant", avatar="🦷"):
+            st.markdown(msg_final)
 
-        if btn_cancelar:
-            if not tel_buscar.strip():
-                st.error("Por favor escribe tu número de WhatsApp.")
-            elif not os.path.exists("clientes.csv"):
-                st.warning("No hay reservas activas en el sistema.")
-            else:
-                ahora_cl = datetime.now(ZONA_CL)
-                filas_actualizadas = []
-                cita_cancelada = None
-                error_tiempo = False
+with col_agenda:
+    st.markdown("### 📋 Agenda en Vivo")
+    if not citas:
+        st.info("No hay horas tomadas aún. Prueba agendando una en el chat.")
+    else:
+        for c in citas:
+            st.markdown(f"""
+            <div style="background:#FFFFFF;border-left:4px solid #10B981;padding:10px 14px;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                <strong>{c['fecha']} • {c['hora']} hrs</strong><br>
+                <span style="color:#0369A1;font-weight:700;">{c['paciente']}</span> — {c['servicio']}
+            </div>
+            """, unsafe_allow_html=True)
 
-                with open("clientes.csv", mode="r", encoding="utf-8") as archivo:
-                    lector = csv.reader(archivo)
-                    for fila in lector:
-                        if len(fila) >= 6 and fila[2].strip() == tel_buscar.strip() and cita_cancelada is None and not error_tiempo:
-                            fecha_hora_cita = datetime.strptime(f"{fila[4]} {fila[5]}", "%d/%m/%Y %H:%M").replace(tzinfo=ZONA_CL)
-                            minutos_restantes = (fecha_hora_cita - ahora_cl).total_seconds() / 60
-
-                            if minutos_restantes >= 30:
-                                cita_cancelada = fila
-                                continue
-                            else:
-                                error_tiempo = True
-                                filas_actualizadas.append(fila)
-                        else:
-                            filas_actualizadas.append(fila)
-
-                if cita_cancelada:
-                    with open("clientes.csv", mode="w", newline="", encoding="utf-8") as archivo:
-                        escritor = csv.writer(archivo)
-                        escritor.writerows(filas_actualizadas)
-                    st.success(f"✅ Tu cita del **{cita_cancelada[4]} a las {cita_cancelada[5]} hrs** fue cancelada y el cupo quedó libre para otra persona.")
-                    aviso_wsp = f"Hola, aviso con anticipación que cancelé mi hora del {cita_cancelada[4]} a las {cita_cancelada[5]} hrs ({cita_cancelada[1]}) para liberar el cupo."
-                    tel_destino = "569" + "37385138"
-                    link_aviso = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(aviso_wsp)
-                    st.link_button("📲 Avisar cancelación por WhatsApp", link_aviso)
-                elif error_tiempo:
-                    st.error("⏳ No se puede cancelar por aquí porque faltan menos de 30 minutos para tu hora (o la cita ya pasó). Comunícate directo por WhatsApp con el local.")
-                else:
-                    st.warning("No encontramos ninguna reserva activa con ese número de WhatsApp.")
-
-st.divider()
-st.markdown("⚡ Asistente con Inteligencia Artificial desarrollado por **Bastián** — WhatsApp: **+56 9 3738 5138**")
+    st.divider()
+    link_wsp_clinica = "https://wa.me" + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote("Hola Clínica Dental Valle 🦷, quiero confirmar mi hora dental.")
+    st.link_button("📲 Confirmar por WhatsApp", link_wsp_clinica, use_container_width=True)
 
 with st.sidebar:
-    st.header("🔒 Acceso Dueño")
-    clave = st.text_input("Contraseña", type="password")
-    if clave == "1234":
-        st.success("Panel desbloqueado")
-        if os.path.exists("clientes.csv"):
-            with open("clientes.csv", "r", encoding="utf-8") as f:
-                datos_csv = f.read()
-            st.text_area("Clientes Agendados:", datos_csv, height=200)
-            st.download_button("📥 Descargar Excel (CSV)", datos_csv, file_name="clientes_clinica.csv")
-        else:
-            st.info("Aún no hay citas registradas.")
+    st.markdown("## 🦷 Panel Clínica")
+    st.caption("Sistema Inteligente de Agendamiento 2.1")
+    st.divider()
+    if st.button("🧹 Limpiar chat (Modo Demo)", use_container_width=True):
+        st.session_state.mensajes = [
+            {"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. ¿En qué te puedo ayudar hoy?"}
+        ]
+        st.rerun()
+    clave_admin = st.text_input("Clave Administrador", type="password")
+    if clave_admin == "valle2026":
+        st.success("Modo Administrador")
+        if st.button("🗑️ Vaciar todas las citas", use_container_width=True):
+            guardar_citas([])
+            st.rerun()
