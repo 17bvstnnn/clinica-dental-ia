@@ -1,101 +1,170 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import json
 import os
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime
 from google import genai
 
-st.set_page_config(page_title="Clínica Dental Valle — Asistente IA", page_icon="🦷", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Clínica Dental Valle — Recepción Inteligente", page_icon="🦷", layout="wide", initial_sidebar_state="expanded")
+
+components.html("""
+<script>
+const parentDoc = window.parent.document;
+if (!parentDoc.getElementById('medical-particles')) {
+    const canvas = parentDoc.createElement('canvas');
+    canvas.id = 'medical-particles';
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100vw';
+    canvas.style.height = '100vh';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '0';
+    parentDoc.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.parent.innerWidth;
+    let h = canvas.height = window.parent.innerHeight;
+    window.parent.addEventListener('resize', () => { w = canvas.width = window.parent.innerWidth; h = canvas.height = window.parent.innerHeight; });
+    const particles = Array.from({length: 55}, (_, idx) => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.5 + 0.8, vx: (Math.random() - 0.5) * 0.3, vy: -(Math.random() * 0.5 + 0.15), isTeal: idx % 2 === 0, alpha: Math.random() * 0.45 + 0.15 }));
+    function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let p of particles) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.isTeal ? `rgba(16, 185, 129, ${p.alpha})` : `rgba(2, 132, 199, ${p.alpha})`;
+            ctx.shadowBlur = 8; ctx.shadowColor = p.isTeal ? '#10B981' : '#0284C7'; ctx.fill();
+            p.x += p.vx; p.y += p.vy;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+}
+</script>
+""", height=0)
 
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
+@keyframes heroGlow { 0%, 100% { box-shadow: 0 14px 35px rgba(2, 132, 199, 0.22); } 50% { box-shadow: 0 18px 48px rgba(16, 185, 129, 0.35); } }
+@keyframes floatCard { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+@keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
 
-.stApp, [data-testid="stAppViewContainer"] {
-    background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 55%, #F8FAFC 100%) !important;
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    background: radial-gradient(circle at 15% 0%, #E0F2FE 0%, #F8FAFC 45%, #FFFFFF 100%) !important;
     color: #0F172A !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
 
 [data-testid="stSidebar"] {
-    background: #0F172A !important;
+    background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important;
     border-right: 2px solid #0284C7 !important;
 }
 [data-testid="stSidebar"] * { color: #F8FAFC !important; }
+[data-testid="stSidebar"] input { background-color: #0F172A !important; color: #FFFFFF !important; border: 1.5px solid #38BDF8 !important; }
+
+/* ARREGLO TOTAL DE LA BARRA DE CHAT INFERIOR (BLANCA, NÍTIDA Y CON ENTER ACTIVO) */
+[data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] {
+    background: rgba(248, 250, 252, 0.92) !important;
+    backdrop-filter: blur(10px) !important;
+    border-top: 1px solid #CBD5E1 !important;
+}
+[data-testid="stChatInput"] {
+    background-color: #FFFFFF !important;
+    border: 2px solid #0284C7 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 25px rgba(2, 132, 199, 0.15) !important;
+}
+[data-testid="stChatInput"] textarea {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    font-weight: 600 !important;
+    font-size: 0.98rem !important;
+}
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #64748B !important;
+}
+[data-testid="stChatInputSubmitButton"] {
+    background-color: #0284C7 !important;
+    color: #FFFFFF !important;
+    border-radius: 12px !important;
+}
+
+/* BURBUJAS DE MENSAJES PREMIUM */
+[data-testid="stChatMessage"] {
+    background: #FFFFFF !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 18px !important;
+    padding: 14px 18px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+}
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span {
+    color: #0F172A !important;
+    font-weight: 500 !important;
+}
 
 .clinic-hero {
-    background: linear-gradient(135deg, #0F172A 0%, #0369A1 65%, #0284C7 100%);
-    border-radius: 22px;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, #0F172A 0%, #0369A1 55%, #0284C7 100%);
+    border-radius: 24px;
     padding: 2rem 2.2rem;
     color: #FFFFFF;
     margin-bottom: 1.4rem;
-    box-shadow: 0 14px 35px rgba(2, 132, 199, 0.22);
-    border-bottom: 4px solid #10B981;
+    border-bottom: 5px solid #10B981;
+    animation: heroGlow 4s infinite ease-in-out;
 }
-
 .clinic-badge {
-    display: inline-block;
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid #34D399;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1.5px solid #34D399;
     color: #A7F3D0;
     font-size: 0.78rem;
     font-weight: 800;
-    padding: 4px 14px;
+    padding: 5px 15px;
     border-radius: 999px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
-
-.clinic-title {
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
-    font-weight: 800;
-    margin: 0 0 6px 0;
-    letter-spacing: -0.02em;
-}
-
-.clinic-sub {
-    font-size: 0.98rem;
-    color: #E0F2FE;
-    margin: 0;
-    font-weight: 500;
-}
+.live-dot { width: 9px; height: 9px; background: #34D399; border-radius: 50%; display: inline-block; animation: pulseDot 1.6s infinite; }
+.clinic-title { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em; color: #FFFFFF !important; }
+.clinic-sub { font-size: 1rem; color: #E0F2FE !important; margin: 0; font-weight: 500; }
 
 .service-card {
+    position: relative;
+    z-index: 1;
     background: #FFFFFF;
     border: 1.5px solid #E2E8F0;
     border-top: 4px solid #0284C7;
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 16px;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    animation: floatCard 4s ease-in-out infinite;
     margin-bottom: 12px;
 }
-
-.service-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(2, 132, 199, 0.14);
-}
-
-.srv-name { font-weight: 800; font-size: 1rem; color: #0F172A; margin-bottom: 4px; }
-.srv-price { font-weight: 800; font-size: 1.15rem; color: #0284C7; }
+.service-card:hover { transform: translateY(-5px); border-top-color: #10B981; box-shadow: 0 14px 32px rgba(2, 132, 199, 0.16); }
+.srv-name { font-weight: 800; font-size: 1.02rem; color: #0F172A; margin-bottom: 4px; }
+.srv-price { font-weight: 800; font-size: 1.2rem; color: #0284C7; }
 .srv-desc { font-size: 0.8rem; color: #64748B; margin-top: 4px; }
 
 div.stButton > button {
     background: linear-gradient(90deg, #0284C7, #0369A1) !important;
     color: #FFFFFF !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     border: none !important;
     border-radius: 12px !important;
-    padding: 10px 16px !important;
+    padding: 12px 16px !important;
     box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25) !important;
     transition: all 0.2s ease !important;
 }
-
-div.stButton > button:hover {
-    background: linear-gradient(90deg, #0369A1, #0F172A) !important;
-    transform: translateY(-2px) !important;
-}
+div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; transform: translateY(-2px) !important; }
+div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -115,9 +184,9 @@ def guardar_citas(lista):
 
 st.markdown("""
 <div class="clinic-hero">
-    <div class="clinic-badge">● ASISTENTE VIRTUAL EN LÍNEA 24/7</div>
+    <div class="clinic-badge"><span class="live-dot"></span> RECEPCIÓN INTELIGENTE EN LÍNEA 24/7</div>
     <h1 class="clinic-title">🦷 Clínica Dental Valle</h1>
-    <p class="clinic-sub">Agenda tu hora en segundos, consulta aranceles o gestiona tus citas sin esperar al teléfono.</p>
+    <p class="clinic-sub">Agenda tu hora en segundos, consulta aranceles o gestiona tus reservas sin esperar al teléfono.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -134,7 +203,7 @@ with c4:
 citas = cargar_citas()
 if "mensajes" not in st.session_state:
     st.session_state.mensajes = [
-        {"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. Puedo agendar tu hora al instante, revisar disponibilidad o cancelar una reserva. ¿Qué necesitas hoy?"}
+        {"role": "assistant", "content": "¡Hola! Bienvenido a **Clínica Dental Valle** 🦷. Puedo agendar tu hora al instante, revisar disponibilidad o cancelar una reserva. Escribe abajo y presiona **Enter**, o elige una opción rápida:"}
     ]
 
 col_chat, col_agenda = st.columns([2.2, 1.1])
@@ -157,10 +226,10 @@ with col_chat:
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
-    entrada_usuario = st.chat_input("Escribe tu consulta o elige un botón arriba...")
+    entrada_usuario = st.chat_input("Escribe tu consulta aquí y presiona Enter...")
     texto_final = prompt_rapido or entrada_usuario
 
-    if texto_final:
+if texto_final:
         st.session_state.mensajes.append({"role": "user", "content": texto_final})
         with st.chat_message("user", avatar="👤"):
             st.markdown(texto_final)
@@ -169,7 +238,7 @@ with col_chat:
         horas_ocupadas = "\n".join([f"- {c['fecha']} {c['hora']} ({c['paciente']} - {c['servicio']})" for c in citas]) or "Ninguna todavía."
 
         instrucciones = f"""
-Eres la recepcionista virtual estrella de Clínica Dental Valle en Chile (ubicación: Illapel / atención personalizada).
+Eres la recepcionista virtual estrella de Clínica Dental Valle en Illapel, Chile.
 Fecha y hora actual en Chile: {ahora_chile}.
 Servicios y precios:
 - Evaluación + Diagnóstico: $15.000 CLP
@@ -190,15 +259,16 @@ RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM
 CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM
 """
         historial_txt = "\n".join([f"{m['role']}: {m['content']}" for m in st.session_state.mensajes[-6:]])
-        try:
-            resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
-            respuesta_ia = resp.text
-        except Exception:
+        with st.spinner("Consultando disponibilidad en agenda..."):
             try:
-                resp = client.models.generate_content(model="gemini-3.8-flash", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
+                resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
                 respuesta_ia = resp.text
             except Exception:
-                respuesta_ia = "Disculpa, nuestro sistema está saturado en este segundo. Escríbenos directo por WhatsApp al +56 9 3738 5138."
+                try:
+                    resp = client.models.generate_content(model="gemini-3.8-flash", contents=f"{instrucciones}\n\nConversación:\n{historial_txt}")
+                    respuesta_ia = resp.text
+                except Exception:
+                    respuesta_ia = "Disculpa, nuestro sistema está saturado en este segundo. Escríbenos directo por WhatsApp al +56 9 3738 5138."
 
         lineas = respuesta_ia.splitlines()
         texto_limpio = []
@@ -232,9 +302,9 @@ with col_agenda:
     else:
         for c in citas:
             st.markdown(f"""
-            <div style="background:#FFFFFF;border-left:4px solid #10B981;padding:10px 14px;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+            <div style="background:#FFFFFF;border-left:5px solid #10B981;padding:12px 14px;border-radius:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;">
                 <strong>{c['fecha']} • {c['hora']} hrs</strong><br>
-                <span style="color:#0369A1;font-weight:700;">{c['paciente']}</span> — {c['servicio']}
+                <span style="color:#0284C7;font-weight:800;">{c['paciente']}</span> — {c['servicio']}
             </div>
             """, unsafe_allow_html=True)
 
