@@ -6,18 +6,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from google import genai
 
-# Zona horaria oficial de Chile
 ZONA_CL = ZoneInfo("America/Santiago")
-
-# 1. CONEXIÓN CON LA IA
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
-# 2. CONFIGURACIÓN DE LA PÁGINA WEB
 st.set_page_config(page_title="Clínica Dental Valle - Asistente IA", page_icon="🦷", layout="centered")
 st.title("🦷 Clínica Dental Valle")
 st.subheader("Asistente Virtual con Inteligencia Artificial 24/7")
 
-# 3. ENTRENAMIENTO DEL NEGOCIO + TU FIRMA DE CREADOR
 instrucciones_negocio = """
 Eres el asistente virtual de 'Clínica Dental Valle' en Chile.
 Responde corto, amable, natural y directo (como por WhatsApp).
@@ -35,7 +30,6 @@ if "mensajes" not in st.session_state:
         {"rol": "assistant", "texto": "¡Hola! Soy el asistente con IA de Clínica Dental Valle. Toca un botón rápido o escríbeme lo que necesites sobre precios, horarios o urgencias."}
     ]
 
-# Botones de preguntas rápidas
 st.write("**Consultas rápidas:**")
 col1, col2, col3 = st.columns(3)
 pregunta_boton = None
@@ -84,7 +78,6 @@ if pregunta:
     if pregunta_boton:
         st.rerun()
 
-# Pestañas para Agendar o Cancelar con 30 minutos de anticipación
 st.divider()
 tab_agendar, tab_cancelar = st.tabs(["📅 Agendar Hora", "❌ Cancelar / Liberar Hora"])
 
@@ -120,8 +113,8 @@ with tab_agendar:
                     st.success(f"¡Listo {nombre}! Tu hora para {servicio} quedó agendada para el {dia_str} a las {hora_cita} hrs.")
 
                     mensaje_wsp = f"Hola, acabo de agendar una hora:\n• Nombre: {nombre}\n• Servicio: {servicio}\n• Día y hora: {dia_str} a las {hora_cita} hrs"
-                    whatsapp_num = "56937305130"
-                    link_wsp = "https://wa.me" + whatsapp_num + "?text=" + urllib.parse.quote(mensaje_wsp)
+                    tel_destino = "569" + "37305130"
+                    link_wsp = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(mensaje_wsp)
                     st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp)
             else:
                 st.error("Por favor completa tu nombre y teléfono.")
@@ -165,19 +158,17 @@ with tab_cancelar:
                         escritor.writerows(filas_actualizadas)
                     st.success(f"✅ Tu cita del **{cita_cancelada[4]} a las {cita_cancelada[5]} hrs** fue cancelada y el cupo quedó libre para otra persona.")
                     aviso_wsp = f"Hola, aviso con anticipación que cancelé mi hora del {cita_cancelada[4]} a las {cita_cancelada[5]} hrs ({cita_cancelada[1]}) para liberar el cupo."
-                    whatsapp_num = "56937305130"
-                    link_aviso = "https://wa.me" + whatsapp_num + "?text=" + urllib.parse.quote(aviso_wsp)
+                    tel_destino = "569" + "37305130"
+                    link_aviso = "https://wa.me" + tel_destino + "?text=" + urllib.parse.quote(aviso_wsp)
                     st.link_button("📲 Avisar cancelación por WhatsApp", link_aviso)
                 elif error_tiempo:
                     st.error("⏳ No se puede cancelar por aquí porque faltan menos de 30 minutos para tu hora (o la cita ya pasó). Comunícate directo por WhatsApp con el local.")
                 else:
                     st.warning("No encontramos ninguna reserva activa con ese número de WhatsApp.")
 
-# Tu firma discreta al pie de página
 st.divider()
-st.caption("⚡ Asistente con Inteligencia Artificial desarrollado por **Bastián** | [Cotiza uno para tu negocio por WhatsApp](https://wa.me)")
+st.markdown("⚡ Asistente con Inteligencia Artificial desarrollado por **Bastián** — WhatsApp: **+56 9 3730 5130**")
 
-# Panel privado del dueño
 with st.sidebar:
     st.header("🔒 Acceso Dueño")
     clave = st.text_input("Contraseña", type="password")
@@ -189,3 +180,4 @@ with st.sidebar:
             st.text_area("Clientes Agendados:", datos_csv, height=200)
             st.download_button("📥 Descargar Excel (CSV)", datos_csv, file_name="clientes_clinica.csv")
         else:
+            st.info("Aún no hay citas registradas.")
