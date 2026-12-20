@@ -215,10 +215,10 @@ if st.session_state.vista_activa == "chat":
             with st.chat_message("assistant", avatar="🦷"):
                 st.markdown(msg_final)
 
-    with col_agenda:
-        if st.session_state.ultimo_ticket:
-            tk = st.session_state.ultimo_ticket
-            st.markdown(f'<div class="ticket-box"><div style="font-weight:800;font-size:0.9rem;">🎟️ COMPROBANTE DIGITAL</div><div style="font-size:1.4rem;font-weight:800;margin:4px 0;">{tk["codigo"]}</div><div><strong>Paciente:</strong> {tk["paciente"]}</div><div><strong>Tratamiento:</strong> {tk["servicio"]}</div><div><strong>Fecha y Hora:</strong> {tk["fecha"]} • {tk["hora"]} hrs</div></div>', unsafe_allow_html=True)
+with col_agenda:
+        ticket_actual = st.session_state.ultimo_ticket or (citas[-1] if citas else None)
+        if ticket_actual:
+            st.markdown(f'<div class="ticket-box"><div style="font-weight:800;font-size:0.9rem;">🎟️ COMPROBANTE DIGITAL</div><div style="font-size:1.4rem;font-weight:800;margin:4px 0;">{ticket_actual["codigo"]}</div><div><strong>Paciente:</strong> {ticket_actual["paciente"]}</div><div><strong>Tratamiento:</strong> {ticket_actual["servicio"]}</div><div><strong>Fecha y Hora:</strong> {ticket_actual["fecha"]} • {ticket_actual["hora"]} hrs</div></div>', unsafe_allow_html=True)
 
         st.markdown("### 📋 Agenda en Vivo")
         if not citas:
@@ -229,8 +229,22 @@ if st.session_state.vista_activa == "chat":
 
         st.divider()
         base_wsp = "https://" + "wa.me/"
-        link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote("Hola Clínica Dental Valle 🦷, quiero confirmar mi hora dental.")
-        st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp_clinica, use_container_width=True)
+        if ticket_actual:
+            val_clp = f"${ticket_actual.get('precio', 25000):,}".replace(",", ".")
+            texto_wsp = (
+                f"Hola Clinica Dental Valle, confirmo mi reserva agendada:\n\n"
+                f"- Codigo: {ticket_actual['codigo']}\n"
+                f"- Paciente: {ticket_actual['paciente']}\n"
+                f"- Tratamiento: {ticket_actual['servicio']}\n"
+                f"- Fecha y Hora: {ticket_actual['fecha']} a las {ticket_actual['hora']} hrs\n"
+                f"- Valor Referencial: {val_clp} CLP"
+            )
+            link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
+            st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp_clinica, use_container_width=True)
+        else:
+            texto_wsp = "Hola Clinica Dental Valle, quiero consultar disponibilidad para agendar una hora."
+            link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
+            st.link_button("📲 Contactar por WhatsApp", link_wsp_clinica, use_container_width=True)
 
 elif st.session_state.vista_activa == "express":
     st.markdown("### 📅 Reserva Directa sin Esperas (Selecciona Fecha y Bloque Libre)")
