@@ -291,7 +291,7 @@ if st.session_state.vista_activa == "chat":
             st.markdown('<div class="empty-card">No hay horas tomadas aún. Agenda una hora en el chat o en Agendamiento Express para generar tu comprobante.</div>', unsafe_allow_html=True)
         else:
             for c in citas:
-                st.markdown(f'<div style="background:#FFFFFF;border-left:6px solid #10B981;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;font-size:1.05rem;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get("codigo", "CONFIRMADA")}</span><br><span style="color:#0284C7;font-weight:800;">{c["paciente"]}</span> — {c["servicio"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="background:#FFFFFF;border-left:6px solid #0284C7;padding:12px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.05);color:#0F172A;font-size:1.02rem;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#EF4444;font-weight:800;">BLOQUE OCUPADO</span></div>', unsafe_allow_html=True)
 
 if st.session_state.vista_activa == "express":
     ahora_cl = datetime.now(ZONA_CHILE)
