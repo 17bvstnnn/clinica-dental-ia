@@ -224,7 +224,6 @@ with col_agenda:
             texto_wsp = "Hola Clinica Dental Valle, quiero consultar disponibilidad para agendar una hora."
             link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
             st.link_button("📲 Contactar por WhatsApp", link_wsp_clinica, use_container_width=True)
-
 elif st.session_state.vista_activa == "express":
     st.markdown("### 📅 Reserva Directa sin Esperas (Selecciona Fecha y Bloque Libre)")
     col_f1, col_f2, col_f3 = st.columns(3)
@@ -254,7 +253,6 @@ elif st.session_state.vista_activa == "express":
                         st.rerun()
                     else:
                         st.warning("⚠️ Escribe primero el Nombre Completo del Paciente arriba.")
-
 elif st.session_state.vista_activa == "admin":
     st.markdown("### 📊 Panel Gerencial — Clínica Dental Valle")
     clave_ger = st.text_input("Ingresa Clave Gerencial (Demo: valle2026)", type="password", key="clave_tab_admin")
