@@ -29,53 +29,32 @@ st.markdown("""
 @import url('https://googleapis.com');
 @keyframes heroGlow { 0%, 100% { box-shadow: 0 18px 48px rgba(2, 132, 199, 0.28); } 50% { box-shadow: 0 24px 62px rgba(16, 185, 129, 0.45); } }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
-
-[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="manage-app-button"],
-#MainMenu, footer, .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"] {
-    display: none !important; visibility: hidden !important; height: 0 !important;
-}
-[data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {
-    display: flex !important; visibility: visible !important; height: auto !important; z-index: 999999 !important;
-}
-
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-    background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 42%, #FFFFFF 100%) !important;
-    color: #0F172A !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-}
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="manage-app-button"], #MainMenu, footer, .viewerBadge_container__1QSob, [class^="viewerBadge_"], a[href*="streamlit.io"] { display: none !important; visibility: hidden !important; height: 0 !important; }
+[data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; height: auto !important; z-index: 999999 !important; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 42%, #FFFFFF 100%) !important; color: #0F172A !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
 [data-testid="stSidebar"] { background: linear-gradient(180deg, #06101F 0%, #0F172A 100%) !important; border-right: 3px solid #0284C7 !important; }
 [data-testid="stSidebar"] * { color: #F8FAFC !important; font-size: 1.05rem !important; }
 [data-testid="stSidebar"] input { background-color: #0F172A !important; color: #FFFFFF !important; border: 2px solid #38BDF8 !important; }
-
 label, h1, h2, h3, h4 { color: #0F172A !important; font-weight: 800 !important; }
 input, select, textarea { background-color: #FFFFFF !important; color: #0F172A !important; border: 2px solid #0284C7 !important; border-radius: 14px !important; font-size: 1.08rem !important; }
-
-[data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] {
-    background: rgba(248, 250, 252, 0.96) !important;
-    border-top: 2px solid #CBD5E1 !important;
-}
+[data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] { background: rgba(248, 250, 252, 0.96) !important; border-top: 2px solid #CBD5E1 !important; }
 [data-testid="stChatInput"] { background-color: #FFFFFF !important; border: 3px solid #0284C7 !important; border-radius: 18px !important; box-shadow: 0 8px 28px rgba(2, 132, 199, 0.22) !important; }
 [data-testid="stChatInput"] textarea { background-color: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important; font-size: 1.15rem !important; }
 [data-testid="stChatInput"] textarea::placeholder { color: #64748B !important; }
 [data-testid="stChatInputSubmitButton"] { background-color: #0284C7 !important; color: #FFFFFF !important; border-radius: 14px !important; }
-
 [data-testid="stChatMessage"] { background: #FFFFFF !important; border: 2px solid #E2E8F0 !important; border-left: 5px solid #0284C7 !important; border-radius: 20px !important; padding: 18px 22px !important; margin-bottom: 12px !important; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06) !important; }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span { color: #0F172A !important; font-weight: 600 !important; font-size: 1.12rem !important; line-height: 1.55 !important; }
-
 .clinic-hero { background: linear-gradient(135deg, #06101F 0%, #035388 55%, #0284C7 100%); border-radius: 28px; padding: 2.8rem 2.6rem; color: #FFFFFF; margin-bottom: 1.4rem; border: 3px solid #38BDF8; border-bottom: 7px solid #10B981; animation: heroGlow 4s infinite ease-in-out; text-align: center; }
 .clinic-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.25); border: 2px solid #34D399; color: #A7F3D0 !important; font-size: 0.98rem; font-weight: 800; padding: 8px 22px; border-radius: 999px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
 .live-dot { width: 12px; height: 12px; background: #34D399; border-radius: 50%; display: inline-block; animation: pulseDot 1.6s infinite; }
 .clinic-title { font-size: clamp(3.1rem, 6.4vw, 4.9rem) !important; font-weight: 800 !important; margin: 0 0 12px 0 !important; letter-spacing: -0.02em; line-height: 1.08 !important; color: #FFFFFF !important; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.55) !important; }
 .clinic-sub { font-size: 1.25rem !important; color: #E0F2FE !important; margin: 0 auto !important; max-width: 820px; font-weight: 600 !important; }
-
 .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
 .stat-box { background: #FFFFFF; border: 2px solid #CBD5E1; border-bottom: 5px solid #0284C7; border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06); }
 .stat-num { font-size: 1.35rem; font-weight: 800; color: #0284C7; }
 .stat-lbl { font-size: 0.88rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
-
 .ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2.5px dashed #10B981; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; color: #065F46; font-size: 1.1rem; }
 .kpi-card { background: #FFFFFF; border: 2px solid #E2E8F0; border-left: 6px solid #0284C7; border-radius: 18px; padding: 20px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
-
 div.stButton > button { min-height: 62px !important; background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: 2px solid #0284C7 !important; border-radius: 15px !important; padding: 14px 18px !important; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28) !important; transition: all 0.2s ease !important; }
 div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; border-color: #10B981 !important; transform: translateY(-2px) !important; }
 div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.12rem !important; }
