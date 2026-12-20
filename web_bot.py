@@ -276,7 +276,7 @@ if st.session_state.vista_activa == "chat":
 
 # --- COLUMNA AGENDA EN VIVO ---
     with col_agenda:
-        ticket_actual = st.session_state.ultimo_ticket or (citas[-1] if citas else None)
+        ticket_actual = st.session_state.ultimo_ticket
         st.markdown("### 📋 Agenda en Vivo")
         if ticket_actual:
             st.markdown(f'<div class="ticket-box"><div style="font-weight:800;font-size:0.9rem;">🎟️ COMPROBANTE DE HORA AGENDADA</div><div style="font-size:1.45rem;font-weight:800;margin:4px 0;">{ticket_actual["codigo"]}</div><div><strong>Paciente:</strong> {ticket_actual["paciente"]}</div><div><strong>Tratamiento:</strong> {ticket_actual["servicio"]}</div><div><strong>Fecha y Hora:</strong> {ticket_actual["fecha"]} • {ticket_actual["hora"]} hrs</div></div>', unsafe_allow_html=True)
