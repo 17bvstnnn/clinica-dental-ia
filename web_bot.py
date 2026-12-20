@@ -51,13 +51,24 @@ label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h
     color: #0F172A !important; font-weight: 800 !important; font-size: 1.08rem !important;
 }
 
-/* INPUTS, SELECT Y FECHA 100% BLANCOS LIMPIOS */
-[data-testid="stTextInputRootElement"], [data-baseweb="base-input"], [data-baseweb="input"], [data-baseweb="select"] > div, [data-testid="stDateInput"] > div {
+/* INPUTS, SELECT Y FECHA CON MARCO NEGRO FINO UNIFORME */
+[data-testid="stTextInputRootElement"], [data-baseweb="select"] > div, [data-testid="stDateInput"] > div {
     background-color: #FFFFFF !important;
     background: #FFFFFF !important;
-    border: 1.5px solid #E2E8F0 !important;
+    border: 1.5px solid #0F172A !important;
     box-shadow: none !important;
     border-radius: 12px !important;
+    overflow: hidden !important;
+}
+[data-testid="stTextInputRootElement"] div, [data-baseweb="select"] div, [data-testid="stDateInput"] div, input {
+    background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+    font-weight: 600 !important;
+    font-size: 1.05rem !important;
 }
 [data-testid="stTextInputRootElement"] > div, [data-baseweb="input"] > div, [data-baseweb="select"] div, [data-testid="stDateInput"] div, input {
     background-color: #FFFFFF !important;
