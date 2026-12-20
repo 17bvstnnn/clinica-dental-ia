@@ -5,6 +5,7 @@ import os
 import random
 import urllib.parse
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from google import genai
 
 st.set_page_config(page_title="Clínica Dental Valle — Suite Médica Digital", page_icon="🦷", layout="wide", initial_sidebar_state="expanded")
@@ -51,8 +52,8 @@ label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h
     color: #0F172A !important; font-weight: 800 !important; font-size: 1.08rem !important;
 }
 
-/* INPUTS, SELECT Y FECHA CON MARCO NEGRO FINO UNIFORME */
-[data-testid="stTextInputRootElement"], [data-baseweb="select"] > div, [data-testid="stDateInput"] [data-baseweb="input"], [data-testid="stDateInput"] > div > div {
+/* LOS 3 CAMPOS CON MARCO NEGRO FINO UNIFORME */
+[data-testid="stTextInputRootElement"], [data-baseweb="select"] > div, [data-testid="stDateInput"] > div {
     background-color: #FFFFFF !important;
     background: #FFFFFF !important;
     border: 1.5px solid #0F172A !important;
@@ -61,16 +62,6 @@ label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h
     overflow: hidden !important;
 }
 [data-testid="stTextInputRootElement"] div, [data-baseweb="select"] div, [data-testid="stDateInput"] div div, [data-testid="stDateInput"] input, input {
-    background-color: #FFFFFF !important;
-    background: #FFFFFF !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: #0F172A !important;
-    -webkit-text-fill-color: #0F172A !important;
-    font-weight: 600 !important;
-    font-size: 1.05rem !important;
-}
-[data-testid="stTextInputRootElement"] div, [data-baseweb="select"] div, [data-testid="stDateInput"] [data-baseweb="input"] div, input {
     background-color: #FFFFFF !important;
     background: #FFFFFF !important;
     border: none !important;
@@ -123,13 +114,15 @@ label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h
 .stat-num { font-size: 1.35rem; font-weight: 800; color: #0284C7; }
 .stat-lbl { font-size: 0.88rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2px; }
 .empty-card { background: #FFFFFF; border: 2px solid #BAE6FD; border-left: 6px solid #0284C7; border-radius: 16px; padding: 16px 18px; color: #0F172A; font-weight: 600; font-size: 1.02rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
-.express-banner { background: linear-gradient(90deg, #F0F9FF 0%, #E0F2FE 100%); border: 2px solid #7DD3FC; border-left: 7px solid #0284C7; border-radius: 18px; padding: 16px 22px; margin: 14px 0 18px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.express-banner { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 16px; padding: 14px 20px; margin: 14px 0 18px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .date-pill { background: #0284C7; color: #FFFFFF !important; font-size: 1.15rem; font-weight: 800; padding: 8px 20px; border-radius: 999px; }
 .ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2.5px dashed #10B981; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; color: #065F46; font-size: 1.08rem; }
 .kpi-card { background: #FFFFFF; border: 2px solid #E2E8F0; border-left: 6px solid #0284C7; border-radius: 18px; padding: 20px; text-align: center; }
 
 div.stButton > button { min-height: 62px !important; background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: 2px solid #0284C7 !important; border-radius: 15px !important; padding: 14px 18px !important; }
 div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; border-color: #10B981 !important; }
+div.stButton > button:disabled { background: #E2E8F0 !important; border-color: #CBD5E1 !important; color: #64748B !important; opacity: 0.75 !important; }
+div.stButton > button:disabled p { color: #64748B !important; }
 div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.1rem !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -137,6 +130,7 @@ div.stButton > button p, div.stButton > button span { color: #FFFFFF !important;
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 ARCHIVO_CITAS = "citas_clinica.json"
 WHATSAPP_CLINICA = "569" + "37385138"
+ZONA_CHILE = ZoneInfo("America/Santiago")
 
 SERVICIOS_PRECIOS = {
     "Evaluación + Diagnóstico": 15000,
@@ -224,9 +218,18 @@ if st.session_state.vista_activa == "chat":
             with st.chat_message("user", avatar="👤"):
                 st.markdown(texto_final)
 
-            ahora_chile = datetime.now().strftime("%Y-%m-%d %H:%M")
+            ahora_dt = datetime.now(ZONA_CHILE)
+            ahora_chile = ahora_dt.strftime("%Y-%m-%d %H:%M")
             horas_ocupadas = "\n".join([f"- {c['fecha']} {c['hora']} ({c['paciente']} - {c['servicio']})" for c in citas]) or "Ninguna todavía."
-            instrucciones = f"Eres la recepcionista virtual estrella de Clínica Dental Valle en Chile. Fecha y hora actual: {ahora_chile}. Servicios: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental 24/7 ($25.000), Blanqueamiento LED ($89.990), Tapadura Estética Resina ($42.000), Ortodoncia ($30.000). Horario: Lunes a Sábado 09:00 a 19:00. Citas ya reservadas (PROHIBIDO repetir fecha y hora):\n{horas_ocupadas}\n\nReglas: 1) Para agendar pide Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM). 2) Verifica que no choque. 3) Cuando confirme todos los datos y esté libre, confirma y agrega al final exacto una línea: RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM 4) Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final: CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM"
+            instrucciones = (
+                f"Eres la recepcionista virtual estrella de Clínica Dental Valle en Chile. Fecha y hora actual en Chile: {ahora_chile}. "
+                f"IDENTIDAD DEL CREADOR: Si alguien pregunta quién te creó, programó, desarrolló o diseñó esta página o sistema, responde con orgullo que fuiste creada y desarrollada por Bastián, y entrega su número de teléfono directo de contacto: +56 9 3738 5138. "
+                f"Servicios: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental 24/7 ($25.000), Blanqueamiento LED ($89.990), Tapadura Estética Resina ($42.000), Ortodoncia ($30.000). "
+                f"Horario: Lunes a Sábado 09:00 a 19:00. Citas ya reservadas (PROHIBIDO repetir fecha y hora):\n{horas_ocupadas}\n\n"
+                f"Reglas: 1) Para agendar pide Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM). 2) No ofrezcas ni agendes horas anteriores a la fecha y hora actual ({ahora_chile}). 3) Verifica que no choque. "
+                f"4) Cuando confirme todos los datos y esté libre, confirma y agrega al final exacto una línea: RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM "
+                f"5) Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final: CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM"
+            )
             historial_txt = "\n".join([f"{m['role']}: {m['content']}" for m in st.session_state.mensajes[-6:]])
             with st.spinner("Consultando agenda clínica..."):
                 try:
@@ -291,6 +294,10 @@ if st.session_state.vista_activa == "chat":
                 st.markdown(f'<div style="background:#FFFFFF;border-left:6px solid #10B981;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;font-size:1.05rem;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get("codigo", "CONFIRMADA")}</span><br><span style="color:#0284C7;font-weight:800;">{c["paciente"]}</span> — {c["servicio"]}</div>', unsafe_allow_html=True)
 
 if st.session_state.vista_activa == "express":
+    ahora_cl = datetime.now(ZONA_CHILE)
+    hoy_str = ahora_cl.strftime("%Y-%m-%d")
+    hora_actual_str = ahora_cl.strftime("%H:%M")
+
     st.markdown("### 📅 Reserva Directa sin Esperas")
     col_f1, col_f2, col_f3 = st.columns([1.4, 1.4, 1])
     with col_f1:
@@ -298,15 +305,18 @@ if st.session_state.vista_activa == "express":
     with col_f2:
         srv_exp = st.selectbox("Tratamiento", list(SERVICIOS_PRECIOS.keys()))
     with col_f3:
-        fec_exp = st.date_input("Fecha de Atención", min_value=datetime.today()).strftime("%Y-%m-%d")
+        fec_exp = st.date_input("Fecha de Atención", min_value=ahora_cl.date()).strftime("%Y-%m-%d")
 
     ocupadas_hoy = [c["hora"] for c in citas if c["fecha"] == fec_exp]
-    st.markdown(f'<div class="express-banner"><div style="font-size:1.18rem;font-weight:800;color:#0F172A;">🕒 Bloques Disponibles para el día: <span class="date-pill">{fec_exp}</span></div><div style="font-weight:700;color:#0369A1;">🟢 Disponible &nbsp;&nbsp;|&nbsp;&nbsp; 🔴 Ocupado</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="express-banner"><div style="font-size:1.18rem;font-weight:800;color:#0F172A;">🕒 Bloques para el día: <span class="date-pill">{fec_exp}</span></div><div style="font-weight:700;color:#0369A1;">🟢 Disponible &nbsp;&nbsp;|&nbsp;&nbsp; 🔴 Ocupado &nbsp;&nbsp;|&nbsp;&nbsp; ⏳ Pasada</div></div>', unsafe_allow_html=True)
 
     grid_h = st.columns(5)
     for idx, bloque in enumerate(BLOQUES_HORARIOS):
         with grid_h[idx % 5]:
-            if bloque in ocupadas_hoy:
+            es_pasada = (fec_exp == hoy_str and bloque <= hora_actual_str)
+            if es_pasada:
+                st.button(f"⏳ {bloque} Pasada", key=f"past_{bloque}", disabled=True, use_container_width=True)
+            elif bloque in ocupadas_hoy:
                 st.button(f"🔴 {bloque} Ocupado", key=f"occ_{bloque}", disabled=True, use_container_width=True)
             else:
                 if st.button(f"🟢 {bloque} Reservar", key=f"free_{bloque}", use_container_width=True):
