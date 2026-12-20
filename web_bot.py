@@ -50,16 +50,20 @@ st.markdown("""
 label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h4 {
     color: #0F172A !important; font-weight: 800 !important; font-size: 1.08rem !important;
 }
-input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input {
+
+/* INPUTS, SELECT Y FECHA 100% BLANCOS LIMPIOS */
+input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, [data-testid="stDateInput"] div, [data-testid="stDateInput"] input {
     background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
     color: #0F172A !important;
     -webkit-text-fill-color: #0F172A !important;
-    border: 2px solid #0284C7 !important;
-    border-radius: 14px !important;
-    font-weight: 700 !important;
-    font-size: 1.08rem !important;
+    border-color: #CBD5E1 !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    font-size: 1.05rem !important;
 }
 [data-baseweb="select"] span { color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; }
+[data-testid="stDateInput"] svg { fill: #0284C7 !important; color: #0284C7 !important; }
 
 /* BARRA DE CHAT LIMPIA SIN RAYAS DOBLES */
 [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"], [data-testid="stChatInputContainer"] {
@@ -67,10 +71,10 @@ input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, 
 }
 [data-testid="stChatInput"] {
     background-color: #FFFFFF !important;
-    border: 2.5px solid #0284C7 !important;
+    border: 2px solid #CBD5E1 !important;
     border-radius: 999px !important;
     padding: 4px 10px !important;
-    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.16) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
 }
 [data-testid="stChatInput"] > div, [data-testid="stChatInput"] form, [data-testid="stChatInput"] textarea {
     background-color: #FFFFFF !important;
@@ -139,7 +143,7 @@ def guardar_citas(lista):
 
 st.markdown("""
 <div class="clinic-hero">
-    <div class="clinic-badge"><span class="live-dot"></span> RECEPCIÓN INTELIGENTE 24/7 • ILLAPEL & SALAMANCA</div>
+    <div class="clinic-badge"><span class="live-dot"></span> RECEPCIÓN INTELIGENTE 24/7</div>
     <h1 class="clinic-title">🦷 Clínica Dental Valle</h1>
     <p class="clinic-sub">Agenda tu hora en segundos, consulta precios o gestiona tus reservas sin esperar al teléfono.</p>
 </div>
@@ -204,7 +208,7 @@ if st.session_state.vista_activa == "chat":
 
             ahora_chile = datetime.now().strftime("%Y-%m-%d %H:%M")
             horas_ocupadas = "\n".join([f"- {c['fecha']} {c['hora']} ({c['paciente']} - {c['servicio']})" for c in citas]) or "Ninguna todavía."
-            instrucciones = f"Eres la recepcionista virtual estrella de Clínica Dental Valle en Illapel, Chile. Fecha y hora actual: {ahora_chile}. Servicios: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental 24/7 ($25.000), Blanqueamiento LED ($89.990), Tapadura Estética Resina ($42.000), Ortodoncia ($30.000). Horario: Lunes a Sábado 09:00 a 19:00. Citas ya reservadas (PROHIBIDO repetir fecha y hora):\n{horas_ocupadas}\n\nReglas: 1) Para agendar pide Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM). 2) Verifica que no choque. 3) Cuando confirme todos los datos y esté libre, confirma y agrega al final exacto una línea: RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM 4) Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final: CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM"
+            instrucciones = f"Eres la recepcionista virtual estrella de Clínica Dental Valle en Chile. Fecha y hora actual: {ahora_chile}. Servicios: Evaluación + Diagnóstico ($15.000), Limpieza Ultrasónica ($35.000), Urgencia Dental 24/7 ($25.000), Blanqueamiento LED ($89.990), Tapadura Estética Resina ($42.000), Ortodoncia ($30.000). Horario: Lunes a Sábado 09:00 a 19:00. Citas ya reservadas (PROHIBIDO repetir fecha y hora):\n{horas_ocupadas}\n\nReglas: 1) Para agendar pide Nombre completo, Servicio, Fecha (YYYY-MM-DD) y Hora (HH:MM). 2) Verifica que no choque. 3) Cuando confirme todos los datos y esté libre, confirma y agrega al final exacto una línea: RESERVA_OK|Nombre|Servicio|YYYY-MM-DD|HH:MM 4) Si pide cancelar con al menos 30 min de anticipación respecto a {ahora_chile}, agrega al final: CANCELAR_OK|Nombre|YYYY-MM-DD|HH:MM"
             historial_txt = "\n".join([f"{m['role']}: {m['content']}" for m in st.session_state.mensajes[-6:]])
             with st.spinner("Consultando agenda clínica..."):
                 try:
