@@ -54,24 +54,38 @@ input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, 
     background-color: #FFFFFF !important;
     color: #0F172A !important;
     -webkit-text-fill-color: #0F172A !important;
-    border: 2.5px solid #0284C7 !important;
+    border: 2px solid #0284C7 !important;
     border-radius: 14px !important;
     font-weight: 700 !important;
     font-size: 1.08rem !important;
 }
 [data-baseweb="select"] span { color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; }
 
+/* BARRA DE CHAT LIMPIA SIN RAYAS DOBLES */
 [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"], [data-testid="stChatInputContainer"] {
-    background-color: #F8FAFC !important; background: #F8FAFC !important; border-top: none !important;
+    background: transparent !important; border: none !important; box-shadow: none !important;
 }
-[data-testid="stChatInput"], [data-testid="stChatInput"] > div, [data-testid="stChatInput"] form {
-    background-color: #FFFFFF !important; border: 3px solid #0284C7 !important; border-radius: 18px !important;
+[data-testid="stChatInput"] {
+    background-color: #FFFFFF !important;
+    border: 2.5px solid #0284C7 !important;
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.16) !important;
 }
-[data-testid="stChatInput"] textarea { background-color: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important; font-size: 1.15rem !important; }
-[data-testid="stChatInputSubmitButton"] { background-color: #0284C7 !important; color: #FFFFFF !important; border-radius: 14px !important; }
-
-[data-testid="stAlert"] { background-color: #E0F2FE !important; border: 2px solid #0284C7 !important; border-radius: 16px !important; }
-[data-testid="stAlert"] p, [data-testid="stAlert"] span { color: #0F172A !important; font-weight: 700 !important; }
+[data-testid="stChatInput"] > div, [data-testid="stChatInput"] form, [data-testid="stChatInput"] textarea {
+    background-color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0F172A !important;
+    font-weight: 600 !important;
+    font-size: 1.1rem !important;
+}
+[data-testid="stChatInputSubmitButton"] {
+    background-color: #0284C7 !important;
+    color: #FFFFFF !important;
+    border-radius: 50% !important;
+    border: none !important;
+}
 
 [data-testid="stChatMessage"] { background: #FFFFFF !important; border: 2px solid #E2E8F0 !important; border-left: 5px solid #0284C7 !important; border-radius: 20px !important; padding: 18px 22px !important; margin-bottom: 12px !important; }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span { color: #0F172A !important; font-weight: 600 !important; font-size: 1.12rem !important; }
@@ -86,6 +100,7 @@ input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, 
 .stat-box { background: #FFFFFF; border: 2px solid #CBD5E1; border-bottom: 5px solid #0284C7; border-radius: 18px; padding: 16px; text-align: center; }
 .stat-num { font-size: 1.35rem; font-weight: 800; color: #0284C7; }
 .stat-lbl { font-size: 0.88rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2px; }
+.empty-card { background: #FFFFFF; border: 2px solid #BAE6FD; border-left: 6px solid #0284C7; border-radius: 16px; padding: 16px 18px; color: #0F172A; font-weight: 600; font-size: 1.02rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
 .express-banner { background: linear-gradient(90deg, #F0F9FF 0%, #E0F2FE 100%); border: 2px solid #7DD3FC; border-left: 7px solid #0284C7; border-radius: 18px; padding: 16px 22px; margin: 14px 0 18px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .date-pill { background: #0284C7; color: #FFFFFF !important; font-size: 1.15rem; font-weight: 800; padding: 8px 20px; border-radius: 999px; }
 .ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2.5px dashed #10B981; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; color: #065F46; font-size: 1.08rem; }
@@ -234,7 +249,8 @@ if st.session_state.vista_activa == "chat":
             with st.chat_message("assistant", avatar="🦷"):
                 st.markdown(msg_final)
 
-with col_agenda:
+# --- COLUMNA AGENDA EN VIVO ---
+    with col_agenda:
         ticket_actual = st.session_state.ultimo_ticket or (citas[-1] if citas else None)
         st.markdown("### 📋 Agenda en Vivo")
         if ticket_actual:
@@ -247,7 +263,7 @@ with col_agenda:
             st.divider()
 
         if not citas:
-            st.info("No hay horas tomadas aún. Agenda una hora en el chat o en Agendamiento Express para generar tu comprobante.")
+            st.markdown('<div class="empty-card">No hay horas tomadas aún. Agenda una hora en el chat o en Agendamiento Express para generar tu comprobante.</div>', unsafe_allow_html=True)
         else:
             for c in citas:
                 st.markdown(f'<div style="background:#FFFFFF;border-left:6px solid #10B981;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;font-size:1.05rem;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get("codigo", "CONFIRMADA")}</span><br><span style="color:#0284C7;font-weight:800;">{c["paciente"]}</span> — {c["servicio"]}</div>', unsafe_allow_html=True)
@@ -303,7 +319,7 @@ if st.session_state.vista_activa == "admin":
                     guardar_citas(citas)
                     st.rerun()
     else:
-        st.info("🔒 Ingresa la clave `valle2026` para ver las métricas en tiempo real y gestionar la agenda completa.")
+        st.markdown('<div class="empty-card">🔒 Ingresa la clave <strong>valle2026</strong> arriba para ver las métricas en tiempo real y gestionar la agenda completa.</div>', unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("## 🦷 Clínica Dental Valle")
