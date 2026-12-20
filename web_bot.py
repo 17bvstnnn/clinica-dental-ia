@@ -210,21 +210,13 @@ with col_agenda:
         base_wsp = "https://" + "wa.me/"
         if ticket_actual:
             val_clp = f"${ticket_actual.get('precio', 25000):,}".replace(",", ".")
-            texto_wsp = (
-                f"Hola Clinica Dental Valle, confirmo mi reserva agendada:\n\n"
-                f"- Codigo: {ticket_actual['codigo']}\n"
-                f"- Paciente: {ticket_actual['paciente']}\n"
-                f"- Tratamiento: {ticket_actual['servicio']}\n"
-                f"- Fecha y Hora: {ticket_actual['fecha']} a las {ticket_actual['hora']} hrs\n"
-                f"- Valor Referencial: {val_clp} CLP"
-            )
-            link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
-            st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp_clinica, use_container_width=True)
+            texto_wsp = f"Hola Clinica Dental Valle, confirmo mi reserva {ticket_actual['codigo']} para {ticket_actual['paciente']} ({ticket_actual['servicio']}) el {ticket_actual['fecha']} a las {ticket_actual['hora']} hrs. Valor: {val_clp} CLP"
         else:
             texto_wsp = "Hola Clinica Dental Valle, quiero consultar disponibilidad para agendar una hora."
-            link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
-            st.link_button("📲 Contactar por WhatsApp", link_wsp_clinica, use_container_width=True)
-elif st.session_state.vista_activa == "express":
+        link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote(texto_wsp)
+        st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp_clinica, use_container_width=True)
+
+if st.session_state.vista_activa == "express":
     st.markdown("### 📅 Reserva Directa sin Esperas (Selecciona Fecha y Bloque Libre)")
     col_f1, col_f2, col_f3 = st.columns(3)
     with col_f1:
@@ -253,7 +245,8 @@ elif st.session_state.vista_activa == "express":
                         st.rerun()
                     else:
                         st.warning("⚠️ Escribe primero el Nombre Completo del Paciente arriba.")
-elif st.session_state.vista_activa == "admin":
+
+if st.session_state.vista_activa == "admin":
     st.markdown("### 📊 Panel Gerencial — Clínica Dental Valle")
     clave_ger = st.text_input("Ingresa Clave Gerencial (Demo: valle2026)", type="password", key="clave_tab_admin")
     if clave_ger == "valle2026":
