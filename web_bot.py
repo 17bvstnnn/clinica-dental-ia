@@ -247,7 +247,7 @@ if st.session_state.vista_activa == "chat":
             with st.chat_message("assistant", avatar="🦷"):
                 st.markdown(msg_final)
 
-with col_agenda:
+    with col_agenda:
         ticket_actual = st.session_state.ultimo_ticket or (citas[-1] if citas else None)
         st.markdown("### 📋 Agenda en Vivo")
         if ticket_actual:
