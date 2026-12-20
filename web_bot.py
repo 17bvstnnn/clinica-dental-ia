@@ -108,6 +108,30 @@ div.stButton > button { min-height: 62px !important; background: linear-gradient
 div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; border-color: #10B981 !important; transform: translateY(-2px) !important; }
 div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.1rem !important; }
 </style>
+[data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"], [data-testid="stChatInputContainer"] {
+    background-color: #F8FAFC !important;
+    background: #F8FAFC !important;
+    border-top: none !important;
+}
+[data-testid="stChatInput"], [data-testid="stChatInput"] > div, [data-testid="stChatInput"] form {
+    background-color: #FFFFFF !important;
+    border-color: #0284C7 !important;
+}
+[data-testid="stDateInput"] > div, [data-testid="stDateInput"] [data-baseweb="input"], [data-testid="stDateInput"] input {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+}
+[data-testid="stAlert"] {
+    background-color: #E0F2FE !important;
+    border: 2px solid #0284C7 !important;
+    border-radius: 16px !important;
+    color: #0F172A !important;
+}
+[data-testid="stAlert"] p, [data-testid="stAlert"] span {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+}
 """, unsafe_allow_html=True)
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
