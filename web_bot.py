@@ -27,7 +27,7 @@ setInterval(() => {
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
-@keyframes heroGlow { 0%, 100% { box-shadow: 0 18px 45px rgba(2, 132, 199, 0.3); } 50% { box-shadow: 0 24px 60px rgba(16, 185, 129, 0.48); } }
+@keyframes heroGlow { 0%, 100% { box-shadow: 0 18px 48px rgba(2, 132, 199, 0.28); } 50% { box-shadow: 0 24px 62px rgba(16, 185, 129, 0.45); } }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
 
 [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="manage-app-button"],
@@ -39,70 +39,46 @@ st.markdown("""
 }
 
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-    background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 40%, #FFFFFF 100%) !important;
+    background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 42%, #FFFFFF 100%) !important;
     color: #0F172A !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 1.15rem !important;
 }
-[data-testid="stSidebar"] { background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important; border-right: 3px solid #0284C7 !important; }
-[data-testid="stSidebar"] * { color: #F8FAFC !important; font-size: 1.06rem !important; }
-[data-testid="stSidebar"] input { background-color: #0F172A !important; color: #FFFFFF !important; border: 2px solid #38BDF8 !important; font-size: 1.06rem !important; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #06101F 0%, #0F172A 100%) !important; border-right: 3px solid #0284C7 !important; }
+[data-testid="stSidebar"] * { color: #F8FAFC !important; font-size: 1.05rem !important; }
+[data-testid="stSidebar"] input { background-color: #0F172A !important; color: #FFFFFF !important; border: 2px solid #38BDF8 !important; }
 
-[data-baseweb="tab-list"] {
-    background: #FFFFFF !important;
-    padding: 12px !important;
-    border-radius: 20px !important;
-    border: 3px solid #0284C7 !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12) !important;
-    gap: 14px !important;
-    margin-bottom: 18px !important;
-}
-[data-baseweb="tab"] {
-    background-color: #E2E8F0 !important;
-    border: 2px solid #94A3B8 !important;
-    border-radius: 15px !important;
-    padding: 18px 28px !important;
-    opacity: 1 !important;
-}
-[data-baseweb="tab"] p, [data-baseweb="tab"] span, [data-baseweb="tab"] div {
-    color: #0F172A !important;
-    font-weight: 800 !important;
-    font-size: 1.24rem !important;
-    letter-spacing: 0.04em !important;
-    opacity: 1 !important;
-}
-[data-baseweb="tab"][aria-selected="true"] {
-    background: linear-gradient(90deg, #0284C7, #0369A1) !important;
-    border: 2.5px solid #0284C7 !important;
-    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.45) !important;
-}
-[data-baseweb="tab"][aria-selected="true"] p, [data-baseweb="tab"][aria-selected="true"] span, [data-baseweb="tab"][aria-selected="true"] div {
-    color: #FFFFFF !important;
-}
+label, h1, h2, h3, h4 { color: #0F172A !important; font-weight: 800 !important; }
+input, select, textarea { background-color: #FFFFFF !important; color: #0F172A !important; border: 2px solid #0284C7 !important; border-radius: 14px !important; font-size: 1.08rem !important; }
 
 [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] {
     background: rgba(248, 250, 252, 0.96) !important;
     border-top: 2px solid #CBD5E1 !important;
 }
 [data-testid="stChatInput"] { background-color: #FFFFFF !important; border: 3px solid #0284C7 !important; border-radius: 18px !important; box-shadow: 0 8px 28px rgba(2, 132, 199, 0.22) !important; }
-[data-testid="stChatInput"] textarea { background-color: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important; font-size: 1.16rem !important; }
-[data-testid="stChatInput"] textarea::placeholder { color: #64748B !important; font-size: 1.12rem !important; }
-[data-testid="stChatInputSubmitButton"] { background-color: #0284C7 !important; color: #FFFFFF !important; border-radius: 14px !important; padding: 8px 14px !important; }
+[data-testid="stChatInput"] textarea { background-color: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important; font-size: 1.15rem !important; }
+[data-testid="stChatInput"] textarea::placeholder { color: #64748B !important; }
+[data-testid="stChatInputSubmitButton"] { background-color: #0284C7 !important; color: #FFFFFF !important; border-radius: 14px !important; }
 
-[data-testid="stChatMessage"] { background: #FFFFFF !important; border: 2px solid #E2E8F0 !important; border-radius: 20px !important; padding: 18px 22px !important; margin-bottom: 12px !important; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06) !important; }
-[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span { color: #0F172A !important; font-weight: 600 !important; font-size: 1.14rem !important; line-height: 1.55 !important; }
+[data-testid="stChatMessage"] { background: #FFFFFF !important; border: 2px solid #E2E8F0 !important; border-left: 5px solid #0284C7 !important; border-radius: 20px !important; padding: 18px 22px !important; margin-bottom: 12px !important; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06) !important; }
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li, [data-testid="stChatMessage"] span { color: #0F172A !important; font-weight: 600 !important; font-size: 1.12rem !important; line-height: 1.55 !important; }
 
-.clinic-hero { background: linear-gradient(135deg, #06101F 0%, #035388 55%, #0284C7 100%); border-radius: 28px; padding: 2.8rem 2.6rem; color: #FFFFFF; margin-bottom: 1.5rem; border: 3px solid #38BDF8; border-bottom: 7px solid #10B981; animation: heroGlow 4s infinite ease-in-out; text-align: center; }
-.clinic-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.25); border: 2px solid #34D399; color: #A7F3D0; font-size: 0.98rem; font-weight: 800; padding: 8px 22px; border-radius: 999px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
+.clinic-hero { background: linear-gradient(135deg, #06101F 0%, #035388 55%, #0284C7 100%); border-radius: 28px; padding: 2.8rem 2.6rem; color: #FFFFFF; margin-bottom: 1.4rem; border: 3px solid #38BDF8; border-bottom: 7px solid #10B981; animation: heroGlow 4s infinite ease-in-out; text-align: center; }
+.clinic-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.25); border: 2px solid #34D399; color: #A7F3D0 !important; font-size: 0.98rem; font-weight: 800; padding: 8px 22px; border-radius: 999px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
 .live-dot { width: 12px; height: 12px; background: #34D399; border-radius: 50%; display: inline-block; animation: pulseDot 1.6s infinite; }
-.clinic-title { font-size: clamp(3rem, 6.2vw, 4.7rem) !important; font-weight: 800 !important; margin: 0 0 12px 0 !important; letter-spacing: -0.02em; line-height: 1.08 !important; color: #FFFFFF !important; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.55) !important; }
-.clinic-sub { font-size: 1.26rem !important; color: #E0F2FE !important; margin: 0 auto !important; max-width: 820px; font-weight: 600 !important; }
+.clinic-title { font-size: clamp(3.1rem, 6.4vw, 4.9rem) !important; font-weight: 800 !important; margin: 0 0 12px 0 !important; letter-spacing: -0.02em; line-height: 1.08 !important; color: #FFFFFF !important; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.55) !important; }
+.clinic-sub { font-size: 1.25rem !important; color: #E0F2FE !important; margin: 0 auto !important; max-width: 820px; font-weight: 600 !important; }
+
+.stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat-box { background: #FFFFFF; border: 2px solid #CBD5E1; border-bottom: 5px solid #0284C7; border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06); }
+.stat-num { font-size: 1.35rem; font-weight: 800; color: #0284C7; }
+.stat-lbl { font-size: 0.88rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
 .ticket-box { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 2.5px dashed #10B981; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; color: #065F46; font-size: 1.1rem; }
 .kpi-card { background: #FFFFFF; border: 2px solid #E2E8F0; border-left: 6px solid #0284C7; border-radius: 18px; padding: 20px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
 
-div.stButton > button { min-height: 60px !important; background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: none !important; border-radius: 14px !important; padding: 14px 18px !important; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.3) !important; transition: all 0.2s ease !important; }
-div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; transform: translateY(-2px) !important; }
-div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.1rem !important; }
+div.stButton > button { min-height: 62px !important; background: linear-gradient(90deg, #0284C7, #0369A1) !important; color: #FFFFFF !important; font-weight: 800 !important; border: 2px solid #0284C7 !important; border-radius: 15px !important; padding: 14px 18px !important; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28) !important; transition: all 0.2s ease !important; }
+div.stButton > button:hover { background: linear-gradient(90deg, #10B981, #059669) !important; border-color: #10B981 !important; transform: translateY(-2px) !important; }
+div.stButton > button p, div.stButton > button span { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.12rem !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -137,6 +113,11 @@ st.markdown("""
     <h1 class="clinic-title">🦷 Clínica Dental Valle</h1>
     <p class="clinic-sub">Agenda tu hora en segundos, consulta precios o gestiona tus reservas sin esperar al teléfono.</p>
 </div>
+<div class="stat-strip">
+    <div class="stat-box"><div class="stat-num">⚡ 24/7</div><div class="stat-lbl">Atención Inmediata</div></div>
+    <div class="stat-box"><div class="stat-num">🛡️ 100%</div><div class="stat-lbl">Bloques Sin Choques</div></div>
+    <div class="stat-box"><div class="stat-num">📲 Directo</div><div class="stat-lbl">Comprobante a WhatsApp</div></div>
+</div>
 """, unsafe_allow_html=True)
 
 citas = cargar_citas()
@@ -146,14 +127,20 @@ if "mensajes" not in st.session_state:
     ]
 if "ultimo_ticket" not in st.session_state:
     st.session_state.ultimo_ticket = None
+if "vista_activa" not in st.session_state:
+    st.session_state.vista_activa = "chat"
 
-tab_chat, tab_express, tab_admin = st.tabs([
-    "💬 RECEPCIÓN IA EN VIVO",
-    "📅 AGENDAMIENTO EXPRESS 1-CLIC",
-    "📊 PANEL GERENCIAL"
-])
+nav1, nav2, nav3 = st.columns(3)
+if nav1.button("💬 RECEPCIÓN IA EN VIVO", use_container_width=True):
+    st.session_state.vista_activa = "chat"
+if nav2.button("📅 AGENDAMIENTO EXPRESS 1-CLIC", use_container_width=True):
+    st.session_state.vista_activa = "express"
+if nav3.button("📊 PANEL GERENCIAL", use_container_width=True):
+    st.session_state.vista_activa = "admin"
 
-with tab_chat:
+st.divider()
+
+if st.session_state.vista_activa == "chat":
     col_chat, col_agenda = st.columns([2.1, 1.15])
     with col_chat:
         b1, b2, b3 = st.columns(3)
@@ -235,16 +222,17 @@ with tab_chat:
 
         st.markdown("### 📋 Agenda en Vivo")
         if not citas:
-            st.info("No hay horas tomadas aún. Agenda en el chat o en la pestaña Express.")
+            st.info("No hay horas tomadas aún. Agenda en el chat o en Agendamiento Express.")
         else:
             for c in citas:
                 st.markdown(f'<div style="background:#FFFFFF;border-left:6px solid #10B981;padding:14px 16px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(15,23,42,0.06);color:#0F172A;font-size:1.05rem;"><strong>{c["fecha"]} • {c["hora"]} hrs</strong> <span style="float:right;color:#10B981;font-weight:800;">{c.get("codigo", "CONFIRMADA")}</span><br><span style="color:#0284C7;font-weight:800;">{c["paciente"]}</span> — {c["servicio"]}</div>', unsafe_allow_html=True)
 
         st.divider()
-        link_wsp_clinica = "https://wa.me" + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote("Hola Clínica Dental Valle 🦷, quiero confirmar mi hora dental.")
+        base_wsp = "https://" + "wa.me/"
+        link_wsp_clinica = base_wsp + WHATSAPP_CLINICA + "?text=" + urllib.parse.quote("Hola Clínica Dental Valle 🦷, quiero confirmar mi hora dental.")
         st.link_button("📲 Enviar comprobante por WhatsApp", link_wsp_clinica, use_container_width=True)
 
-with tab_express:
+elif st.session_state.vista_activa == "express":
     st.markdown("### 📅 Reserva Directa sin Esperas (Selecciona Fecha y Bloque Libre)")
     col_f1, col_f2, col_f3 = st.columns(3)
     with col_f1:
@@ -274,7 +262,7 @@ with tab_express:
                     else:
                         st.warning("⚠️ Escribe primero el Nombre Completo del Paciente arriba.")
 
-with tab_admin:
+elif st.session_state.vista_activa == "admin":
     st.markdown("### 📊 Panel Gerencial — Clínica Dental Valle")
     clave_ger = st.text_input("Ingresa Clave Gerencial (Demo: valle2026)", type="password", key="clave_tab_admin")
     if clave_ger == "valle2026":
