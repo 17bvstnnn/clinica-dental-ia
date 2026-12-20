@@ -52,12 +52,13 @@ label, .stTextInput label, .stSelectbox label, .stDateInput label, h1, h2, h3, h
 }
 
 /* INPUTS, SELECT Y FECHA 100% BLANCOS LIMPIOS */
-input, select, textarea, [data-baseweb="input"], [data-baseweb="select"] > div, [data-testid="stDateInput"] div, [data-testid="stDateInput"] input {
+input, select, textarea, [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="select"] > div, [data-testid="stDateInput"] div, [data-testid="stDateInput"] input {
     background-color: #FFFFFF !important;
     background: #FFFFFF !important;
     color: #0F172A !important;
     -webkit-text-fill-color: #0F172A !important;
-    border-color: #CBD5E1 !important;
+    border: 1.5px solid #E2E8F0 !important;
+    box-shadow: none !important;
     border-radius: 12px !important;
     font-weight: 600 !important;
     font-size: 1.05rem !important;
